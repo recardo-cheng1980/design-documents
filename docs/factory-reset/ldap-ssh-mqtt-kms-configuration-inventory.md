@@ -29,6 +29,21 @@
 | Vault 與 SecretID | `/etc/vault-agent/vault-agent.hcl`、`/etc/tpm-secret-provision/config`、`/etc/custom-shell/vault-endpoint`；`/etc/vault-agent/role-id`、`/etc/vault-agent/.commissioned`、`/etc/vault-agent/.first-certs-issued`；`/run/vault/` | 設定檔分別 `/usr/etc/vault-agent/vault-agent.hcl`、`/usr/etc/tpm-secret-provision/config`（須確認）；endpoint override 缺失時依服務設定 | 如納入 reset，恢復設定檔、刪除 endpoint override 前須協調 pending 交易；保留 RoleID、sealed SecretID、markers。`/run/vault/` 暫存於重開機消失，成功重建取決於有效 commissioning、TPM 和 Vault。不可 seal Vault server。 |
 | 製造 IDevID | `/var/persist/idevid/` | 無 | 一般 reset 保留；未製造設備不可憑空重建 IDevID 或 Vault credential。 |
 
+## SSH 登入密碼 reset
+
+SSH 登入密碼與 SSHD 設定是不同項目。各 plane 的本機 User 1 密碼存於該 plane 的 `/etc/shadow`；密碼登入開關則存於該 plane 的 `/etc/security/ssh-user1-password.allow`。四個 plane 的密碼變更狀態分別存於 Host 的 `/etc/credential-monitoring/linux/{host,dmzns,itns,otns}/`。不要刪除或整檔恢復 `shadow`，也不要直接刪除監控狀態目錄。
+
+| Plane | 本機 User 1 帳號 | 從 Host 存取的 shadow 路徑 | 密碼登入政策預設 |
+|---|---|---|---|
+| Host | `hostadmin`、`auditor` | `/etc/shadow` | `/usr/etc/security/ssh-user1-password.allow` |
+| DMZ | `hostadmin`、`auditor`、`otadmin`、`otoperator`、`dmzadmin` | `/var/lib/otit/dmzns/merged/etc/shadow` | `/usr/share/otit/zone-extra/dmzns/etc/security/ssh-user1-password.allow` |
+| IT | `itadmin` | `/var/lib/otit/itns/merged/etc/shadow` | `/usr/share/otit/zone-extra/itns/etc/security/ssh-user1-password.allow` |
+| OT | `otadmin`、`otoperator` | `/var/lib/otit/otns/merged/etc/shadow` | `/usr/share/otit/zone-extra/otns/etc/security/ssh-user1-password.allow` |
+
+已安裝的 root-only 工具 `/usr/sbin/otit-user1-reset-password reset <host|dmzns|itns|otns> <account>` **逐一**將指定本機帳號恢復至 image 初始密碼 hash，並強制下次密碼登入時變更。成功時輸出 `PASS: <plane> <account> change_required` 並回傳 0；失敗或中斷可能需要檢查帳號狀態及使用其 `recover` 動作。此工具不重設 LDAP 帳號。若設備曾使用獨立 provisioning 密碼，此工具恢復的 image 初始密碼不是該設備的獨立初始密碼，須另以授權方式交付。是否重設密碼與適用 L1/L2 的決定仍待產品確認，保守建議一般 reset 保留。
+
+工作簿「總覽」113–118 列記錄了密碼、登入政策及監控狀態；「manifest欄位_hook」14–17 列為 `host-user1-password-reset`、`dmz-user1-password-reset`、`it-user1-password-reset`、`ot-user1-password-reset`。這四個 hook **尚未實作**；若獲授權，wrapper 須逐帳號同步呼叫上述工具、確認每次成功，部分失敗須回報非 0，並遵守所有 PRE hooks 共用的 120 秒預算。
+
 ## manifest欄位_hook：建議的 Pre placeholder
 
 以下命令與名稱是待實作契約，**目前不存在，不能登錄為可執行 hook**。Owner 為功能責任範圍，非已確認的個人／團隊。實際是否需要 hook 取決於 reset 執行器能否在停服務、安全處理 pending 與排除並行寫入後完成檔案處理；目前無證據證明其能做到。
