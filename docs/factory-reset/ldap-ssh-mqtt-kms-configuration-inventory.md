@@ -40,9 +40,9 @@ SSH 登入密碼與 SSHD 設定是不同項目。各 plane 的本機 User 1 密�
 | IT | `itadmin` | `/var/lib/otit/itns/merged/etc/shadow` | `/usr/share/otit/zone-extra/itns/etc/security/ssh-user1-password.allow` |
 | OT | `otadmin`、`otoperator` | `/var/lib/otit/otns/merged/etc/shadow` | `/usr/share/otit/zone-extra/otns/etc/security/ssh-user1-password.allow` |
 
-已安裝的 root-only 工具 `/usr/sbin/otit-user1-reset-password reset <host|dmzns|itns|otns> <account>` **逐一**將指定本機帳號恢復至 image 初始密碼 hash，並強制下次密碼登入時變更。成功時輸出 `PASS: <plane> <account> change_required` 並回傳 0；失敗或中斷可能需要檢查帳號狀態及使用其 `recover` 動作。此工具不重設 LDAP 帳號。若設備曾使用獨立 provisioning 密碼，此工具恢復的 image 初始密碼不是該設備的獨立初始密碼，須另以授權方式交付。是否重設密碼與適用 L1/L2 的決定仍待產品確認，保守建議一般 reset 保留。
+已安裝的 root-only 工具 `/usr/sbin/otit-user1-reset-password reset <host|dmzns|itns|otns> <account>` **逐一**將指定本機帳號恢復至 image 初始密碼 hash，並強制下次密碼登入時變更。成功時輸出 `PASS: <plane> <account> change_required` 並回傳 0；失敗或中斷可能需要檢查帳號狀態及使用其 `recover` 動作。此工具不重設 LDAP 帳號。若設備曾使用獨立 provisioning 密碼，此工具恢復的 image 初始密碼不是該設備的獨立初始密碼，須另以授權方式交付。依本次決定，L2 重設上述全部本機帳號並恢復 Host 密碼登入名單；L1 策略仍待確認。監控狀態由密碼 reset owner 更新，不直接刪除。
 
-工作簿「總覽」113–118 列記錄了密碼、登入政策及監控狀態；「manifest欄位_hook」14–17 列為 `host-user1-password-reset`、`dmz-user1-password-reset`、`it-user1-password-reset`、`ot-user1-password-reset`。這四個 hook **尚未實作**；若獲授權，wrapper 須逐帳號同步呼叫上述工具、確認每次成功，部分失敗須回報非 0，並遵守所有 PRE hooks 共用的 120 秒預算。
+工作簿「總覽」113–118 列記錄了密碼、登入政策及監控狀態；「manifest欄位_hook」14–17 列為 `host-user1-password-reset`、`dmz-user1-password-reset`、`it-user1-password-reset`、`ot-user1-password-reset`。這四個 hook **尚未實作**；L2 wrapper 須逐帳號同步呼叫上述工具、確認每次成功，部分失敗須回報非 0，並遵守所有 PRE hooks 共用的 120 秒預算；可行性尚待驗證。
 
 ## manifest欄位_hook：建議的 Pre placeholder
 
