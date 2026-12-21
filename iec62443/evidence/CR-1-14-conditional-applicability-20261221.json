@@ -1,0 +1,129 @@
+{
+  "change": "conditional CR 1.14 applicability",
+  "id33_description": "產品若使用對稱密鑰認證，應提供部署金鑰的能力與保護機制。此要求僅適用於實際採用對稱密鑰認證的情境；IPsec 的 PSK 或憑證式公開金鑰認證可依產品需求選擇，不強制使用 PSK。\nIf the product uses symmetric key-based authentication, it shall provide key deployment capabilities and protection mechanisms. This requirement applies only to scenarios that actually use symmetric authentication. IPsec may use PSK or certificate-based public-key authentication according to product requirements; PSK is not mandatory.",
+  "normative_clause_preserved": true,
+  "id33_current_xlsx_blob": "b5a598997d7305517de4c032deb11269746fe4b0",
+  "id58_status_unchanged": true,
+  "workbooks": [
+    {
+      "workbook": "ID33_產品安全需求規格表_v0.4.xlsx",
+      "changed_cells": [
+        {
+          "sheet": "Revision History",
+          "cell": "A5"
+        },
+        {
+          "sheet": "Revision History",
+          "cell": "B5"
+        },
+        {
+          "sheet": "Revision History",
+          "cell": "C5"
+        },
+        {
+          "sheet": "Revision History",
+          "cell": "D5"
+        },
+        {
+          "sheet": "標準 from Standard",
+          "cell": "E20"
+        },
+        {
+          "sheet": "標準 from Standard",
+          "cell": "H20"
+        }
+      ],
+      "changed_zip_members": [
+        "xl/worksheets/sheet1.xml",
+        "xl/worksheets/sheet3.xml"
+      ],
+      "md_fields_match": true,
+      "unrelated_cells_and_zip_parts_preserved": true,
+      "revision": 3
+    },
+    {
+      "workbook": "ID58_產品安全設計最佳做法清單_v0.4.xlsx",
+      "changed_cells": [
+        {
+          "sheet": "Revision History",
+          "cell": "A17"
+        },
+        {
+          "sheet": "Revision History",
+          "cell": "B17"
+        },
+        {
+          "sheet": "Revision History",
+          "cell": "C17"
+        },
+        {
+          "sheet": "Revision History",
+          "cell": "D17"
+        },
+        {
+          "sheet": "安全設計實際做法 Practice",
+          "cell": "B19"
+        },
+        {
+          "sheet": "安全設計實際做法 Practice",
+          "cell": "D19"
+        },
+        {
+          "sheet": "安全設計實際做法 Practice",
+          "cell": "E19"
+        },
+        {
+          "sheet": "v0.4 對照與證據",
+          "cell": "B4"
+        },
+        {
+          "sheet": "v0.4 對照與證據",
+          "cell": "B9"
+        },
+        {
+          "sheet": "v0.4 對照與證據",
+          "cell": "B10"
+        },
+        {
+          "sheet": "v0.4 對照與證據",
+          "cell": "G29"
+        }
+      ],
+      "changed_zip_members": [
+        "xl/worksheets/sheet3.xml",
+        "xl/worksheets/sheet1.xml",
+        "xl/worksheets/sheet5.xml"
+      ],
+      "md_fields_match": true,
+      "unrelated_cells_and_zip_parts_preserved": true,
+      "revision": 15
+    }
+  ],
+  "functional_changes": false,
+  "new_dut_tests": false,
+  "final_validation": {
+    "passed": true,
+    "checks": [
+      {
+        "workbook": "ID33_產品安全需求規格表_v0.4.xlsx",
+        "md_xlsx_parity": true,
+        "unrelated_markdown_sections_preserved": true,
+        "unchanged_sections": 102,
+        "allowed_cell_changes_only": true,
+        "excel_zip_metadata_and_other_parts_preserved": true
+      },
+      {
+        "workbook": "ID58_產品安全設計最佳做法清單_v0.4.xlsx",
+        "md_xlsx_parity": true,
+        "unrelated_markdown_sections_preserved": true,
+        "unchanged_sections": 80,
+        "allowed_cell_changes_only": true,
+        "excel_zip_metadata_and_other_parts_preserved": true
+      }
+    ],
+    "standard_ids_preserved": 76,
+    "normative_cr114_preserved": true,
+    "apply_status_preserved": true,
+    "id33_blob_reference_matches": true
+  }
+}
