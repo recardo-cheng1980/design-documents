@@ -1,0 +1,32 @@
+{
+  "tests": [
+    {
+      "case": "wrong nonce rejected",
+      "result": "PASS"
+    },
+    {
+      "case": "ready replay rejected",
+      "result": "PASS"
+    },
+    {
+      "case": "publication without validation rejected",
+      "result": "PASS"
+    },
+    {
+      "case": "malformed certificate rejected",
+      "result": "PASS",
+      "helper_error": "ERROR CERT_INVALID"
+    },
+    {
+      "case": "valid certificate validated and published with requested mode",
+      "result": "PASS"
+    },
+    {
+      "case": "existing destination overwrite rejected",
+      "result": "PASS"
+    }
+  ],
+  "production_import_store_modified": false,
+  "sandbox_removed": true
+}
+

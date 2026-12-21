@@ -1,0 +1,280 @@
+{
+  "observed_at": "2026-12-21T06:41:24.442398+00:00",
+  "serial": "1347938443",
+  "ostree": "* qcom-distro ef7cca03a62557fa9db39acf25baa2a218b5927f9c585a424a5b50e762f35ffa.0\n    Version: 2.0\n    origin refspec: qcom-distro:qcs9075-iq-9075-evk",
+  "phase_store": "/etc/.tpm2_pkcs11-commissioned",
+  "broker_phase": "/etc/kms-pkcs11-phase/bootstrap",
+  "markers": {
+    "/var/persist/ssh-trust/.provisioned": true,
+    "/etc/vault-agent/.commissioned": true,
+    "/var/persist/ssh-trust/.first-certs-ready": true
+  },
+  "vault_roleid_present": true,
+  "import_store_exists": false,
+  "features": {
+    "cert_generate_software": false,
+    "cert_generate_tpm": false
+  },
+  "source_hashes": {
+    "/usr/www2/jstapi/cert_mgmt.jst": "f3487cf41a3c1b412b2a2e227c2b5f700a5956721eaed03c300469acb90114f7",
+    "/usr/www2/jstapi/_common.jst": "dff0a2a195f49991d5319e372d10eadd8ee6fb85c2ef0bad3d071f987f75e591",
+    "/usr/lib/rdk/cert-upload.sh": "ff9e7ba95a1e381b1bc977f67967ff804f4457ed35f9e45defaf1cbe82e7bc09",
+    "/usr/bin/kms-cert-manager": "8bea397d1bf2cfb866aec2f304bbd3b41184166f3d633e315757e322d5fcdeca",
+    "/usr/libexec/kms-tr069/tr069_credentials.py": "8b2f95c74f57344c475207177968e5741060f04bb8ed79edcf5ce97116146d64",
+    "/usr/libexec/kms-tr069/tr069_identity_manager.py": "3feb214b16c4c92a1b5e7fc0dad0f8e493f2f104fe36f7c5e021af7169ddc854",
+    "/usr/libexec/kms-identity-bundle.py": "513e4682ab811e3353d59e5e90a1350f3301ad4ca55ef8a09236d9520dfa0d82"
+  },
+  "services": {
+    "kms-cert-manager": "active",
+    "kms-mqtt-trigger-idevid": "active",
+    "otit-zones": "active",
+    "otit-ldap-sign-proxy@dmz": "active",
+    "otit-ldap-sign-proxy@it": "active",
+    "rsyslog-tpm-sign-proxy": "active",
+    "vault-agent": "active",
+    "device-commission-first-certs": "active",
+    "CcspTr069PaSsp": "active",
+    "CcspWebUI": "active"
+  },
+  "certificates": [
+    {
+      "service": "mqtt",
+      "certificate_path": "/etc/certs/kms-mqtt-trigger/commissioned/versions/a/app.crt",
+      "phase": "commissioned",
+      "subject": "CN=kms-1347938443.mqtt-client.csyang.org",
+      "issuer": "CN=WNC Operational MQTT Client Root CA 2026",
+      "not_before": "2026-12-21T06:14:26+00:00",
+      "not_after": "2027-03-21T06:14:56+00:00",
+      "sha256": "aa7b0b1bdc01cf788f94634541036daeccd57650a9d1ea56c734d8b3e722e187",
+      "self_signed_name": false,
+      "san": "<SubjectAlternativeName(<GeneralNames([<DNSName(value='kms-1347938443.mqtt-client.csyang.org')>, <UniformResourceIdentifier(value='urn:wnc:device:IQ9075-1347938443:service:mqtt')>])>)>",
+      "eku": "<ExtendedKeyUsage([<ObjectIdentifier(oid=1.3.6.1.5.5.7.3.2, name=clientAuth)>])>",
+      "chain_and_time_valid": true,
+      "trust_anchor": "/var/persist/kms/operational-client-ca.pem",
+      "token": "mqtt-commissioned",
+      "tpm_public_key_matches": true,
+      "tpm_signature_verified": true,
+      "result": "PASS"
+    },
+    {
+      "service": "ldap-dmz",
+      "certificate_path": "/etc/certs/ldap-dmz/versions/a/app.crt",
+      "phase": "commissioned",
+      "subject": "CN=dmz.kms-1347938443.ldap-client.csyang.org",
+      "issuer": "CN=WNC LDAP Client Root CA 2026",
+      "not_before": "2026-12-21T06:14:45+00:00",
+      "not_after": "2027-01-20T06:15:15+00:00",
+      "sha256": "2c095afb5e6edd9484e31cac477399e595d333aef541208b32737f5de63029c7",
+      "self_signed_name": false,
+      "san": "<SubjectAlternativeName(<GeneralNames([<DNSName(value='dmz.kms-1347938443.ldap-client.csyang.org')>])>)>",
+      "eku": "<ExtendedKeyUsage([<ObjectIdentifier(oid=1.3.6.1.5.5.7.3.2, name=clientAuth)>])>",
+      "chain_and_time_valid": true,
+      "trust_anchor": "/etc/certs/ldap-dmz/active/ca-chain.crt",
+      "token": "ldap-dmz-commissioned",
+      "tpm_public_key_matches": true,
+      "tpm_signature_verified": true,
+      "result": "PASS"
+    },
+    {
+      "service": "ldap-it",
+      "certificate_path": "/etc/certs/ldap-it/versions/a/app.crt",
+      "phase": "commissioned",
+      "subject": "CN=it.kms-1347938443.ldap-client.csyang.org",
+      "issuer": "CN=WNC LDAP Client Root CA 2026",
+      "not_before": "2026-12-21T06:15:05+00:00",
+      "not_after": "2027-01-20T06:15:35+00:00",
+      "sha256": "7336d4822a378ac8cc3343b45abe0957bda9255eb3465c904e567b1f93818403",
+      "self_signed_name": false,
+      "san": "<SubjectAlternativeName(<GeneralNames([<DNSName(value='it.kms-1347938443.ldap-client.csyang.org')>])>)>",
+      "eku": "<ExtendedKeyUsage([<ObjectIdentifier(oid=1.3.6.1.5.5.7.3.2, name=clientAuth)>])>",
+      "chain_and_time_valid": true,
+      "trust_anchor": "/etc/certs/ldap-it/active/ca-chain.crt",
+      "token": "ldap-it-commissioned",
+      "tpm_public_key_matches": true,
+      "tpm_signature_verified": true,
+      "result": "PASS"
+    },
+    {
+      "service": "syslog",
+      "certificate_path": "/etc/certs/syslog-client/versions/a/app.crt",
+      "phase": "commissioned",
+      "subject": "CN=kms-1347938443.logs-client.csyang.org",
+      "issuer": "CN=WNC Operational MQTT Client Root CA 2026",
+      "not_before": "2026-12-21T06:13:57+00:00",
+      "not_after": "2027-01-20T06:14:27+00:00",
+      "sha256": "e0b8611a54caedf255dfa15f45062fa5be31bf5af799b9613a1d5694894f4803",
+      "self_signed_name": false,
+      "san": "<SubjectAlternativeName(<GeneralNames([<DNSName(value='kms-1347938443.logs-client.csyang.org')>])>)>",
+      "eku": "<ExtendedKeyUsage([<ObjectIdentifier(oid=1.3.6.1.5.5.7.3.2, name=clientAuth)>])>",
+      "chain_and_time_valid": true,
+      "trust_anchor": "/var/persist/kms/operational-client-ca.pem",
+      "token": "syslog-commissioned",
+      "tpm_public_key_matches": true,
+      "tpm_signature_verified": true,
+      "result": "PASS"
+    },
+    {
+      "service": "tr069-client",
+      "certificate_path": "/etc/kms/tr069/commissioned-a/client.crt",
+      "phase": "commissioned",
+      "subject": "CN=kms-1347938443.tr069-client.csyang.org",
+      "issuer": "CN=WNC Operational MQTT Client Root CA 2026",
+      "not_before": "2026-12-21T06:15:14+00:00",
+      "not_after": "2027-01-20T06:15:44+00:00",
+      "sha256": "63fe23ffc55a3dbc1c3b0cee8bbb6972b2201fd3b6ba192ebed84922fc3f519e",
+      "self_signed_name": false,
+      "san": "<SubjectAlternativeName(<GeneralNames([<DNSName(value='kms-1347938443.tr069-client.csyang.org')>, <UniformResourceIdentifier(value='urn:wnc:device:IQ9075-1347938443:service:tr069')>])>)>",
+      "eku": "<ExtendedKeyUsage([<ObjectIdentifier(oid=1.3.6.1.5.5.7.3.2, name=clientAuth)>])>",
+      "chain_and_time_valid": true,
+      "trust_anchor": "/var/persist/kms/operational-client-ca.pem",
+      "token": "tr069-commissioned",
+      "tpm_public_key_matches": true,
+      "tpm_signature_verified": true,
+      "result": "PASS"
+    },
+    {
+      "service": "ot-mosquitto",
+      "certificate_path": "/etc/certs/ot-mosquitto/bootstrap/app.crt",
+      "phase": "bootstrap",
+      "subject": "CN=otns",
+      "issuer": "CN=otns",
+      "not_before": "1970-01-01T00:00:00+00:00",
+      "not_after": "2070-01-01T00:00:00+00:00",
+      "sha256": "abbd0cecdf450c843dd9ba2e6aa3c23f46d2b18a2d8f0b25381bbd0695687b1e",
+      "self_signed_name": true,
+      "san": "<SubjectAlternativeName(<GeneralNames([<DNSName(value='localhost')>, <IPAddress(value=127.0.0.1)>, <IPAddress(value=172.31.0.10)>])>)>",
+      "eku": "<ExtendedKeyUsage([<ObjectIdentifier(oid=1.3.6.1.5.5.7.3.1, name=serverAuth)>])>",
+      "chain_and_time_valid": true,
+      "trust_anchor": "/etc/certs/ot-mosquitto/bootstrap/ca-chain.crt",
+      "token": "ot-bootstrap",
+      "tpm_public_key_matches": true,
+      "tpm_signature_verified": true,
+      "result": "PASS"
+    },
+    {
+      "service": "dmz-mosquitto",
+      "certificate_path": "/etc/certs/dmz-mosquitto/bootstrap/app.crt",
+      "phase": "bootstrap",
+      "subject": "CN=dmzns",
+      "issuer": "CN=dmzns",
+      "not_before": "1970-01-01T00:00:00+00:00",
+      "not_after": "2070-01-01T00:00:00+00:00",
+      "sha256": "ed21abb60f03625f6472e0e1aec15e2a64def6bc11f19263415e83feda4e64fc",
+      "self_signed_name": true,
+      "san": "<SubjectAlternativeName(<GeneralNames([<IPAddress(value=172.31.0.20)>])>)>",
+      "eku": "<ExtendedKeyUsage([<ObjectIdentifier(oid=1.3.6.1.5.5.7.3.1, name=serverAuth)>])>",
+      "chain_and_time_valid": true,
+      "trust_anchor": "/etc/certs/dmz-mosquitto/bootstrap/ca-chain.crt",
+      "token": "dmz-bootstrap",
+      "tpm_public_key_matches": true,
+      "tpm_signature_verified": true,
+      "result": "PASS"
+    }
+  ],
+  "stores": {
+    "bootstrap": {
+      "integrity": "ok",
+      "token_objects": [
+        [
+          "kms",
+          0
+        ],
+        [
+          "ot-bootstrap",
+          2
+        ],
+        [
+          "dmz-bootstrap",
+          2
+        ],
+        [
+          "mqtt-bootstrap",
+          2
+        ],
+        [
+          "tr069-bootstrap",
+          2
+        ]
+      ]
+    },
+    "commissioned": {
+      "integrity": "ok",
+      "token_objects": [
+        [
+          "kms-commissioned",
+          0
+        ],
+        [
+          "ldap-it-commissioned",
+          2
+        ],
+        [
+          "ldap-dmz-commissioned",
+          2
+        ],
+        [
+          "syslog-commissioned",
+          2
+        ],
+        [
+          "mqtt-commissioned",
+          2
+        ],
+        [
+          "tr069-commissioned",
+          2
+        ]
+      ]
+    }
+  },
+  "tr069": {
+    "status": "ok",
+    "tls_mode": "mtls",
+    "phase": "operational",
+    "generation": "commissioned-a",
+    "enrollment": "operational",
+    "expires_at": "2027-01-20T06:15:44+00:00",
+    "expired": false
+  },
+  "selinux": "Permissive",
+  "avc": {
+    "total_denials": 0,
+    "scoped_denials": 0,
+    "scope": "kernel journal only; full boot-journal results in runtime-followup.json and avc-details.json"
+  },
+  "source_comparison": {
+    "/usr/www2/jstapi/cert_mgmt.jst": {
+      "source": "meta-wnc/recipes-core/rdkb-webui-spa/files/jstapi/cert_mgmt.jst",
+      "match": true
+    },
+    "/usr/www2/jstapi/_common.jst": {
+      "source": "meta-wnc/recipes-core/rdkb-webui-spa/files/jstapi/_common.jst",
+      "match": true
+    },
+    "/usr/lib/rdk/cert-upload.sh": {
+      "source": "meta-wnc/recipes-core/rdkb-webui-spa/files/scripts/cert-upload.sh",
+      "match": true
+    },
+    "/usr/bin/kms-cert-manager": {
+      "source": "meta-wnc/recipes-security/kms-cert-manager/files/kms-cert-manager.py",
+      "match": true
+    },
+    "/usr/libexec/kms-tr069/tr069_credentials.py": {
+      "source": "meta-wnc/recipes-security/kms-cert-manager/files/tr069_credentials.py",
+      "match": true
+    },
+    "/usr/libexec/kms-tr069/tr069_identity_manager.py": {
+      "source": "meta-wnc/recipes-security/kms-cert-manager/files/tr069_identity_manager.py",
+      "match": true
+    },
+    "/usr/libexec/kms-identity-bundle.py": {
+      "source": "meta-wnc/recipes-security/kms-cert-manager/files/identity_bundle.py",
+      "match": true
+    }
+  },
+  "initial_service_probe_correction": {
+    "queried": "CcgspTr069PaSsp",
+    "reason": "probe typo; actual service is CcspTr069PaSsp and follow-up is active"
+  },
+  "selinux_review_scope": "Excluded from SR-02-10-1 decision by user instruction; DUT already permissive."
+}

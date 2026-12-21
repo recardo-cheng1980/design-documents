@@ -1,0 +1,23 @@
+Observed against checkout f732f5b279536c4b2d5991156bf50baf577f0e5c, 2026-12-21.
+
+sh tests/host/T103_commissioned_identity_validation_test.sh
+PASS=3 FAIL=0 SKIP=0
+Valid chain/key/SAN/EKU accepted; wrong key/name/SAN/EKU/issuer, expired cert and wrong token rejected.
+
+sh tests/host/T244_tr069_credentials_test.sh
+PASS=3 FAIL=0 SKIP=0
+Valid bootstrap/operational credentials accepted; wrong identity/purpose/key/issuer/TTL, malformed CSR/root rejected.
+
+python3 tests/host/T333_tr069_operational_rotation_test.py
+PASS=6 FAIL=0
+Migration, interrupted TPM creation, issuer failure, selector failure, reload retry, expired identity recovery.
+
+bash tests/host/T42_kms_phase_isolation_test.sh
+Summary: 8 passed, 0 failed, 0 skipped
+NOTE: The documented sh invocation first exited 2 at line 170 because the existing test uses Bash arrays. Bash execution passed; the test file was not changed.
+
+sh tests/host/T322_kms_provisioned_idevid_test.sh
+PASS=3 FAIL=0 SKIP=0
+Actual agent IDevID selection, fail-closed missing/unsafe credentials, phase and permission guards.
+
+WebUI Vitest suites were not rerun: frontend node_modules is absent. Source review and installed-helper DUT tests are separate evidence, not a live authenticated WebUI upload.

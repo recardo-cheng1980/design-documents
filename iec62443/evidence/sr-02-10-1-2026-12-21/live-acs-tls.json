@@ -1,0 +1,9 @@
+{
+  "endpoint": "acs.csyang.org:8754",
+  "tls12_client_signed": true,
+  "server_chain_and_hostname_verified": true,
+  "exit": 0,
+  "result": "PASS",
+  "actual_cwmp_inform_tested": false
+}
+

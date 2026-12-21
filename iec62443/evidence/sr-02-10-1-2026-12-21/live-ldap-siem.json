@@ -1,0 +1,15 @@
+[
+  {
+    "test": "T325_verify_ldap_tls.py",
+    "exit": 0,
+    "output": "PASS dmz LIVE LDAPS reader bind with selected TPM signer\nPASS it LIVE LDAPS reader bind with selected TPM signer",
+    "stderr": ""
+  },
+  {
+    "test": "check-siem-tls.py",
+    "exit": 0,
+    "output": "{\"endpoint\": \"logs.csyang.org:514\", \"key_match\": \"verified\", \"configured_mode\": \"mtls\", \"tls12_client_signed\": true, \"server_verified\": true, \"exit\": 0}",
+    "stderr": ""
+  }
+]
+

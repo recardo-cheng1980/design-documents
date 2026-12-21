@@ -1,0 +1,71 @@
+{
+  "status": "已實施 Applied",
+  "changed_cells": [
+    {
+      "sheet": "Revision History",
+      "cell": "A11"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "B11"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "C11"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "D11"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "C14"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "D14"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "E14"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B6"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B7"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B8"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B9"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B10"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "E24"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "G24"
+    }
+  ],
+  "changed_zip_members": [
+    "xl/worksheets/sheet3.xml",
+    "xl/worksheets/sheet1.xml",
+    "xl/worksheets/sheet5.xml"
+  ],
+  "preserved_other_cells": true,
+  "md_xlsx_status_and_note_match": true,
+  "preserved_workbook_extensions": true,
+  "actual_md_xlsx_fields_compared": true,
+  "other_practice_sections_unchanged": true
+}
