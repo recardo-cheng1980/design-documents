@@ -1,0 +1,68 @@
+{
+  "observed_at": "2026-12-21T07:36:27.272920+00:00",
+  "services": {
+    "rsyslog": {
+      "LoadState": "loaded",
+      "ActiveState": "active",
+      "SubState": "running",
+      "Restart": "on-failure",
+      "RestartUSec": "100ms",
+      "WatchdogUSec": "0"
+    },
+    "rsyslog-forward": {
+      "LoadState": "loaded",
+      "ActiveState": "active",
+      "SubState": "exited",
+      "Restart": "no",
+      "RestartUSec": "100ms",
+      "WatchdogUSec": "0"
+    },
+    "kms-cert-manager": {
+      "LoadState": "loaded",
+      "ActiveState": "active",
+      "SubState": "running",
+      "Restart": "on-failure",
+      "RestartUSec": "10s",
+      "WatchdogUSec": "0"
+    },
+    "kms-mqtt-trigger-idevid": {
+      "LoadState": "loaded",
+      "ActiveState": "active",
+      "SubState": "running",
+      "Restart": "on-failure",
+      "RestartUSec": "15s",
+      "WatchdogUSec": "45s"
+    },
+    "iot-control-bridge": {
+      "LoadState": "loaded",
+      "ActiveState": "active",
+      "SubState": "running",
+      "Restart": "on-failure",
+      "RestartUSec": "10s",
+      "WatchdogUSec": "0"
+    }
+  },
+  "local_logging": {
+    "directives": [
+      "global(workDirectory=\"/var/lib/rsyslog\" abortOnUncleanConfig=\"on\")",
+      "action(type=\"omfile\" file=\"/var/log/unified.log\" template=\"UnifiedHostLine\" fileOwner=\"root\" fileGroup=\"root\" fileCreateMode=\"0600\")",
+      "include(file=\"/run/rsyslog-forward-client/remote.conf\" mode=\"optional\")"
+    ],
+    "marker": "sr02311-local-9ae2bc67ac4a42948eaf1ce5c29cb827",
+    "new_marker_received": true,
+    "file_mode": "0o600"
+  },
+  "queue_configuration": [
+    "queue.type=\"LinkedList\" queue.filename=\"host-remote\" queue.maxDiskSpace=\"100m\" queue.size=\"10000\" queue.workerThreads=\"1\"",
+    "queue.saveOnShutdown=\"on\" action.resumeRetryCount=\"-1\")"
+  ],
+  "installed_files": {
+    "/usr/libexec/rsyslog-forward-run": "78eaac8467616412a933ee21cf95a75498e6233590b8e5278a179fd6795b445f",
+    "/etc/rsyslog.d/00-unified-host.conf": "cbf084f10c91d6a2043b62eaee30eee506cc150349d7021ecbb8ba8c01e6c2e8"
+  },
+  "fault_injection_performed": false,
+  "source_matches": {
+    "/usr/libexec/rsyslog-forward-run": true,
+    "/etc/rsyslog.d/00-unified-host.conf": true
+  }
+}

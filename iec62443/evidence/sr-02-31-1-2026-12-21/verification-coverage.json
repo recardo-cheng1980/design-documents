@@ -1,0 +1,28 @@
+{
+  "current_verified": [
+    "normal local marker written",
+    "bounded remote queue/retry configuration",
+    "service restart and MQTT 45s watchdog configuration",
+    "two installed source hashes",
+    "same-day actual User CA readiness"
+  ],
+  "not_verified_this_run": [
+    "complete applicable-output/failure/recovery matrix",
+    "production outage buffering/reconnect receipt",
+    "persistent queue restart and capacity boundary",
+    "LDAPS-unreachable SSH"
+  ],
+  "historical_evidence": [
+    {
+      "date": "2026-11-12",
+      "source": "tests/dut/host-only-rsyslog/README.md in firmware checkout",
+      "result": "outage/recovery marker receipt reported; not rerun"
+    },
+    {
+      "date": "2026-12-17",
+      "source": "tests/dut/service-watchdog/README.md in firmware checkout",
+      "result": "native/external recovery reported; not rerun"
+    }
+  ],
+  "scope_note": "Unknown applicable external actuators are not assumed to be DUT outputs."
+}

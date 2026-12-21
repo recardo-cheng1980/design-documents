@@ -1,0 +1,73 @@
+{
+  "status": "部分實施／待驗證 Partially implemented / Verification pending",
+  "base_commit": "8d005fb3d5c6397e053f23dcbd481f7be2ba8873",
+  "changed_cells": [
+    {
+      "sheet": "Revision History",
+      "cell": "A14"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "B14"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "C14"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "D14"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "C38"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "D38"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "E38"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B6"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B7"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B8"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B9"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B10"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "E48"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "G48"
+    }
+  ],
+  "changed_zip_members": [
+    "xl/worksheets/sheet3.xml",
+    "xl/worksheets/sheet1.xml",
+    "xl/worksheets/sheet5.xml"
+  ],
+  "md_xlsx_fields_match": true,
+  "other_practice_sections_unchanged": true,
+  "other_workbook_cells_preserved": true,
+  "workbook_extensions_preserved": true,
+  "revision_number": 12,
+  "preserved_sr_02_10_1_19_27_28": true
+}
