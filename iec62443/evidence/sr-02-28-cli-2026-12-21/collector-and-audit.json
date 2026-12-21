@@ -1,0 +1,364 @@
+{
+  "schema_version": 3,
+  "generated_at": "2026-12-21T07:06:46+00:00",
+  "collection_budget_exhausted": false,
+  "monitoring_mode": "read_only_local",
+  "external_equipment_required": false,
+  "manual_intervention_required": false,
+  "functions": [
+    {
+      "id": "secure_boot",
+      "name": "Secure boot",
+      "status": "WARNING",
+      "warning_reasons": [
+        "UEFI Secure Boot is disabled",
+        "UEFI SetupMode is enabled"
+      ],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": []
+    },
+    {
+      "id": "software_update_integrity",
+      "name": "Software update integrity",
+      "status": "WARNING",
+      "warning_reasons": [
+        "The booted deployment origin has no configured OSTree remote",
+        "Update signature enforcement cannot be evaluated because the origin remote is missing"
+      ],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": []
+    },
+    {
+      "id": "runtime_integrity",
+      "name": "Runtime integrity",
+      "status": "WARNING",
+      "warning_reasons": [
+        "IMA is disabled in the running kernel configuration",
+        "IMA measurement and appraisal are unavailable in this kernel"
+      ],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": []
+    },
+    {
+      "id": "physical_tamper",
+      "name": "Physical tamper detection",
+      "status": "WARNING",
+      "warning_reasons": [
+        "Chassis switch reports open"
+      ],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": []
+    },
+    {
+      "id": "debug_lockdown",
+      "name": "Debug interface lockdown",
+      "status": "WARNING",
+      "warning_reasons": [
+        "Development release stage is active",
+        "UART debug access is enabled",
+        "ADB debug access is enabled"
+      ],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": []
+    },
+    {
+      "id": "zone_isolation",
+      "name": "Zone isolation",
+      "status": "PASS",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "Container confinement and network isolation not verified"
+      ]
+    },
+    {
+      "id": "zone_firewall",
+      "name": "Zone firewall",
+      "status": "PASS",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "Applied rules and policy correctness not verified"
+      ]
+    },
+    {
+      "id": "network_exposure",
+      "name": "Network exposure",
+      "status": "WARNING",
+      "warning_reasons": [
+        "LAN has listeners outside the reviewed IPv4/IPv6 baseline"
+      ],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": []
+    },
+    {
+      "id": "ssh_access",
+      "name": "SSH access",
+      "status": "PASS",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "Default sshd policy only; Match rules and login behavior not verified"
+      ]
+    },
+    {
+      "id": "web_management",
+      "name": "Web management interface",
+      "status": "PASS",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "Loopback responsiveness and configured certificate dates; independent client trust and concurrent user sessions are outside internal monitoring scope"
+      ]
+    },
+    {
+      "id": "ldap_authentication",
+      "name": "LDAP authentication",
+      "status": "PASS",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "LDAP user authentication not independently verified"
+      ]
+    },
+    {
+      "id": "account_security",
+      "name": "Account security",
+      "status": "WARNING",
+      "warning_reasons": [
+        "10 local credentials require a password change",
+        "10 local accounts require an initial password change"
+      ],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": []
+    },
+    {
+      "id": "usb_access",
+      "name": "USB access control",
+      "status": "PASS",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "USB device policy enforcement not independently verified"
+      ]
+    },
+    {
+      "id": "tpm_kms",
+      "name": "TPM and KMS",
+      "status": "PASS",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "TPM key operations and key protection not verified"
+      ]
+    },
+    {
+      "id": "certificates_trust",
+      "name": "Certificates and trust",
+      "status": "PASS",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "Configured trust, revocation and certificates for other services not verified"
+      ]
+    },
+    {
+      "id": "vault_commissioning",
+      "name": "Vault and commissioning",
+      "status": "PASS",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "Full commissioning identity and credential lifecycle not verified"
+      ]
+    },
+    {
+      "id": "time_synchronization",
+      "name": "Time synchronization",
+      "status": "PASS",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": []
+    },
+    {
+      "id": "mqtt_security",
+      "name": "Internal MQTT broker TLS",
+      "status": "WARNING",
+      "warning_reasons": [
+        "OT MQTT 8883 TLS configuration, identity, trust, listener or transport is not ready",
+        "DMZ MQTT 8883 TLS configuration, identity, trust, listener or transport is not ready"
+      ],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "Internal broker server-side TLS readiness; anonymous MQTT access is reported separately",
+        "Recent negotiated TLS is local evidence; an end-to-end bridge delivery test is separate"
+      ]
+    },
+    {
+      "id": "device_management",
+      "name": "Device management channels",
+      "status": "PASS",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "Internal enabled-channel readiness; ACS Inform and remote USP controller commands are outside this check"
+      ]
+    },
+    {
+      "id": "cellular_sim",
+      "name": "Cellular and SIM security",
+      "status": "WARNING",
+      "warning_reasons": [
+        "SIM monitor has no readable SIM baseline",
+        "ModemManager detects no modem; SIM readability and PIN state are unavailable"
+      ],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "SIM PIN and end-to-end change detection not verified"
+      ]
+    },
+    {
+      "id": "snmp_security",
+      "name": "SNMP security",
+      "status": "DISABLED",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": []
+    },
+    {
+      "id": "wireless_security",
+      "name": "Wireless security",
+      "status": "PASS",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "Wi-Fi client access and effective security enforcement not verified"
+      ]
+    },
+    {
+      "id": "vpn_security",
+      "name": "VPN security",
+      "status": "WARNING",
+      "warning_reasons": [
+        "Local evidence is insufficient to determine vpn security status"
+      ],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "VPN tunnels and peer authentication not verified"
+      ]
+    },
+    {
+      "id": "malware_protection",
+      "name": "Malware protection",
+      "status": "PASS",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "Malware detection and signature freshness policy not independently verified"
+      ]
+    },
+    {
+      "id": "audit_log_integrity",
+      "name": "Audit-log tamper detection",
+      "status": "WARNING",
+      "warning_reasons": [
+        "Verification freshness and coverage not verified"
+      ],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": []
+    },
+    {
+      "id": "audit_logging",
+      "name": "Security audit and logging",
+      "status": "PASS",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "Remote log delivery and retention not verified"
+      ]
+    },
+    {
+      "id": "security_alerting",
+      "name": "Security alerting",
+      "status": "WARNING",
+      "warning_reasons": [
+        "3 security event types have no observed state",
+        "Alert master setting is unset; agent source requires 1 for monitoring"
+      ],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "Alert delivery and freshness not verified"
+      ]
+    },
+    {
+      "id": "measured_boot",
+      "name": "Measured boot",
+      "status": "WARNING",
+      "warning_reasons": [
+        "Boot PCRs 0-7 are zero in all readable SHA-256/SHA-384 banks",
+        "Firmware boot event log is unavailable; measured boot cannot be confirmed"
+      ],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "Boot PCR/event-log consistency; trusted-image allowlists and remote attestation are outside internal monitoring scope"
+      ]
+    },
+    {
+      "id": "northbound_mqtt_security",
+      "name": "Remote northbound MQTT mTLS",
+      "status": "PASS",
+      "warning_reasons": [],
+      "monitoring_scope": "read_only_local_runtime_and_configuration",
+      "monitoring_complete": true,
+      "verification_limits": [
+        "Local mTLS identity and transport readiness; remote certificate rejection is verified by the DUT functional test",
+        "No rotation, commissioning, device-control command or remote MQTT delivery is tested by monitoring"
+      ]
+    }
+  ],
+  "log_mode": "0o600",
+  "source_hashes": {
+    "/usr/sbin/security-overview": "134e149f931d4dec6b11b682e86bdf5ad113b027dccec3a206288450d5194149",
+    "/usr/libexec/custom-shell/host-admin-shell": "cf2c6d768df93642c6a82742f2ee6a47a83f884556619de089a0982efaa99e0a"
+  },
+  "matching_command_audit": [
+    {
+      "type": "command.completed",
+      "command": "hostctl diagnose security status",
+      "event_result": "success",
+      "timestamp": "2026-12-21T07:06:46.111Z"
+    }
+  ],
+  "source_matches": {
+    "/usr/sbin/security-overview": true,
+    "/usr/libexec/custom-shell/host-admin-shell": true
+  }
+}

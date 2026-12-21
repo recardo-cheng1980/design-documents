@@ -1,0 +1,15 @@
+{
+  "client_hostname": "T1-1-1-Q-64933",
+  "origin": "separate LAN client remote.dut",
+  "path": "LAN -> DUT:2220/DMZ -> controlled transit -> 172.31.0.1:22/Host",
+  "account": "hostadmin",
+  "command": "diagnose security status",
+  "function_count": 29,
+  "statuses": {
+    "PASS": 15,
+    "WARNING": 13,
+    "DISABLED": 1
+  },
+  "ssh_exit": 0,
+  "result": "PASS"
+}

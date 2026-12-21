@@ -1,0 +1,63 @@
+PASS LAN first-hop credential import for controlled Host transit
+PASS separate LAN client authenticated hostadmin at DUT:2220
+PASS controlled DMZ transit authenticated Host as hostadmin
+PASS Host SSH help exposes diagnose security status
+PASS Host SSH CLI returned 29 statuses and warning reasons
+SR0228_DASHBOARD_BEGIN
+Security Overview - 2026-12-21T07:06:46+00:00
+ 1  Secure boot                    WARNING
+    - UEFI Secure Boot is disabled
+    - UEFI SetupMode is enabled
+ 2  Software update integrity      WARNING
+    - The booted deployment origin has no configured OSTree remote
+    - Update signature enforcement cannot be evaluated because the origin remote is missing
+ 3  Runtime integrity              WARNING
+    - IMA is disabled in the running kernel configuration
+    - IMA measurement and appraisal are unavailable in this kernel
+ 4  Physical tamper detection      WARNING
+    - Chassis switch reports open
+ 5  Debug interface lockdown       WARNING
+    - Development release stage is active
+    - UART debug access is enabled
+    - ADB debug access is enabled
+ 6  Zone isolation                 PASS
+ 7  Zone firewall                  PASS
+ 8  Network exposure               WARNING
+    - LAN has listeners outside the reviewed IPv4/IPv6 baseline
+ 9  SSH access                     PASS
+10  Web management interface       PASS
+11  LDAP authentication            PASS
+12  Account security               WARNING
+    - 10 local credentials require a password change
+    - 10 local accounts require an initial password change
+13  USB access control             PASS
+14  TPM and KMS                    PASS
+15  Certificates and trust         PASS
+16  Vault and commissioning        PASS
+17  Time synchronization           PASS
+18  Internal MQTT broker TLS       WARNING
+    - OT MQTT 8883 TLS configuration, identity, trust, listener or transport is not ready
+    - DMZ MQTT 8883 TLS configuration, identity, trust, listener or transport is not ready
+19  Device management channels     PASS
+20  Cellular and SIM security      WARNING
+    - SIM monitor has no readable SIM baseline
+    - ModemManager detects no modem; SIM readability and PIN state are unavailable
+21  SNMP security                  DISABLED
+22  Wireless security              PASS
+23  VPN security                   WARNING
+    - Local evidence is insufficient to determine vpn security status
+24  Malware protection             PASS
+25  Audit-log tamper detection     WARNING
+    - Verification freshness and coverage not verified
+26  Security audit and logging     PASS
+27  Security alerting              WARNING
+    - 3 security event types have no observed state
+    - Alert master setting is unset; agent source requires 1 for monitoring
+28  Measured boot                  WARNING
+    - Boot PCRs 0-7 are zero in all readable SHA-256/SHA-384 banks
+    - Firmware boot event log is unavailable; measured boot cannot be confirmed
+29  Remote northbound MQTT mTLS    PASS
+
+SR0228_DASHBOARD_END
+PASS extra collector arguments rejected by restricted SSH shell
+SR0228_RESULT {"client_hostname": "T1-1-1-Q-64933", "origin": "separate LAN client remote.dut", "path": "LAN -> DUT:2220/DMZ -> controlled transit -> 172.31.0.1:22/Host", "account": "hostadmin", "command": "diagnose security status", "function_count": 29, "statuses": {"PASS": 15, "WARNING": 13, "DISABLED": 1}, "ssh_exit": 0, "result": "PASS"}

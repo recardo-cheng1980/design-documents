@@ -1,0 +1,61 @@
+{
+  "status": "已實施 Applied",
+  "scope": "user-revised CLI-only",
+  "changed_cells": [
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "B34"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "C34"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "D34"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "E34"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B6"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B7"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B8"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B9"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B10"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "E44"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "G44"
+    }
+  ],
+  "changed_zip_members": [
+    "xl/worksheets/sheet3.xml",
+    "xl/worksheets/sheet1.xml",
+    "xl/worksheets/sheet5.xml"
+  ],
+  "other_practices_unchanged": true,
+  "md_xlsx_fields_match": true,
+  "workbook_extensions_preserved": true,
+  "practice_row_height": 409.5,
+  "base_commit": "dfdb1978dfb9236c559647f08be483f60804788c",
+  "preserved_latest_sr_02_19": true
+}
