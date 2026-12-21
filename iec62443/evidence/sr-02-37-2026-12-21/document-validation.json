@@ -1,0 +1,72 @@
+{
+  "status": "已實施 Applied",
+  "scope": "verified engineering-DUT authorized factory IDevID flow",
+  "base_commit": "d18b9ba7028a3a99dc40584931ed33669808f551",
+  "changed_cells": [
+    {
+      "sheet": "Revision History",
+      "cell": "A16"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "B16"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "C16"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "D16"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "C44"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "D44"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "E44"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B6"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B7"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B8"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B9"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B10"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "E54"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "G54"
+    }
+  ],
+  "changed_zip_members": [
+    "xl/worksheets/sheet3.xml",
+    "xl/worksheets/sheet1.xml",
+    "xl/worksheets/sheet5.xml"
+  ],
+  "md_xlsx_fields_match": true,
+  "other_practices_preserved": true,
+  "workbook_extensions_preserved": true,
+  "revision_number": 14
+}

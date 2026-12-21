@@ -1,0 +1,23 @@
+{
+  "observed_at": "2026-12-21T07:56:30.595420+00:00",
+  "device_serial": "1347938443",
+  "certificate_subject": "CN=kms-1347938443.provision.csyang.org",
+  "certificate_issuer": "CN=IDevID Root CA",
+  "certificate_not_after": "2027-12-21T05:56:49+00:00",
+  "certificate_sha1": "420a687e2214e1443aa586d351db3e475b830d7e",
+  "csr_present": true,
+  "csr_signature_valid": true,
+  "csr_device_cn_valid": true,
+  "issuing_ca_pin_matches": true,
+  "certificate_chain_and_client_purpose_valid": true,
+  "device_cn_san_valid": true,
+  "csr_certificate_tpm_spki_match": true,
+  "existing_tpm_private_key_signature_verified": true,
+  "factory_key_owner_mode": "root 0600",
+  "provisioning_acceptance_marker_present": true,
+  "factory_identity_unchanged": true,
+  "unchanged_verified_by_before_after_hashes": true,
+  "result": "PASS",
+  "matches_provisioned_real_kms_peer": true,
+  "operator_provision_exit": 0
+}

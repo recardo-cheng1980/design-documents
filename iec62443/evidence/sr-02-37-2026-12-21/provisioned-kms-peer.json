@@ -1,0 +1,13 @@
+{
+  "id": "kms-kms-13479384",
+  "connected_at": "2026-12-21T05:57:15.750Z",
+  "tls": true,
+  "cert": {
+    "cn": "kms-1347938443.provision.csyang.org",
+    "issuer": "IDevID Root CA",
+    "serial": "55:4b:fd:48:c9:1f:f3:b1:03:ef:f2:08:7d:7a:86:d7:2f:33:37:be",
+    "fingerprint": "42:0A:68:7E:22:14:E1:44:3A:A5:86:D3:51:DB:3E:47:5B:83:0D:7E",
+    "valid_to": "Dec 21 05:56:49 2027 GMT",
+    "san": "DNS:kms-1347938443.provision.csyang.org"
+  }
+}
