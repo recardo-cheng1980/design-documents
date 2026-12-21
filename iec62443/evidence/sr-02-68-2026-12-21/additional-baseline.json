@@ -1,0 +1,26 @@
+[
+  {
+    "command": "sha256sum /usr/sbin/CcspZoneFirewallSsp",
+    "exit": 0,
+    "stdout": "a41180409fea58f489d79ce466d89b857fd914352c50c805c705c59c5c6327cb  /usr/sbin/CcspZoneFirewallSsp\n\n",
+    "stderr": ""
+  },
+  {
+    "command": "ostree admin status",
+    "exit": 0,
+    "stdout": "* qcom-distro ef7cca03a62557fa9db39acf25baa2a218b5927f9c585a424a5b50e762f35ffa.0\n\n    Version: 2.0\n\n    origin refspec: qcom-distro:qcs9075-iq-9075-evk\n\n",
+    "stderr": ""
+  },
+  {
+    "command": "nft list chain inet zone_firewall forward",
+    "exit": 0,
+    "stdout": "table inet zone_firewall {\n\n\tchain forward {\n\n\t\ttype filter hook forward priority filter; policy drop;\n\n\t\tjump forward_security_drop\n\n\t\tjump forward_base\n\n\t\tjump forward_dnat_guard\n\n\t\tjump forward_mud\n\n\t\tjump forward_zone_policy\n\n\t\tjump plugin_forward\n\n\t\tjump forward_default_drop\n\n\t}\n\n}\n\n",
+    "stderr": ""
+  },
+  {
+    "command": "nft list chain inet zone_firewall forward_base",
+    "exit": 0,
+    "stdout": "table inet zone_firewall {\n\n\tchain forward_base {\n\n\t\tct state established,related accept\n\n\t}\n\n}\n\n",
+    "stderr": ""
+  }
+]

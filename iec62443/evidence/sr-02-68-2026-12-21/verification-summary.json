@@ -1,0 +1,39 @@
+{
+  "id": "SR-02-68",
+  "apply_status": "已實施 Applied",
+  "scope": "ID33 user-configurable IP/port ACL capability at zone boundary; synthetic peers through DUT software forwarding",
+  "test_cases": 24,
+  "passed": 24,
+  "failed": 0,
+  "phases": {
+    "baseline_allow": 6,
+    "restriction_enabled": 6,
+    "restriction_disabled": 6,
+    "restriction_reenabled": 6
+  },
+  "nft_drop_counter": {
+    "before": 0,
+    "after": 8,
+    "delta": 8
+  },
+  "cli_hitcount": 8,
+  "cleanup": {
+    "config_semantically_restored": true,
+    "review_metadata_restored": true,
+    "namespaces_removed": true,
+    "interfaces_removed": true,
+    "services_restored": true,
+    "test_policy_rules_removed": true,
+    "test_zone_names_removed": true
+  },
+  "avc_diagnostics": {
+    "journal_exit": 0,
+    "journal_error": "",
+    "denial_records": 0,
+    "excluded_from_apply_status": true
+  },
+  "started": "2026-12-21T16:50:45+0800",
+  "finished": "2026-12-21T16:51:13+0800",
+  "product_source_changed": false,
+  "github_updated": false
+}

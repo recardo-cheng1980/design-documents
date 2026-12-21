@@ -1,0 +1,24 @@
+{
+  "avc_diagnostics": {
+    "journal_exit": 0,
+    "journal_error": "",
+    "denial_records": 0,
+    "excluded_from_apply_status": true
+  },
+  "cleanup": {
+    "config_semantically_restored": true,
+    "review_metadata_restored": true,
+    "namespaces_removed": true,
+    "interfaces_removed": true,
+    "services_restored": true,
+    "test_policy_rules_removed": true,
+    "test_zone_names_removed": true
+  },
+  "services": {
+    "ccsp-zone-firewall.service": "active",
+    "otit-zones.service": "active",
+    "kms-cert-manager.service": "active",
+    "kms-mqtt-trigger-idevid.service": "active",
+    "CcspWebUI.service": "active"
+  }
+}

@@ -1,0 +1,445 @@
+{
+  "id": "SR-02-68",
+  "started": "2026-12-21T16:47:09+0800",
+  "operations": [
+    {
+      "argv": [
+        "ip",
+        "netns",
+        "list"
+      ],
+      "exit": 0,
+      "stdout": "itns (id: 2)\ndmzns (id: 1)\notns (id: 0)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "route",
+        "show",
+        "table",
+        "all"
+      ],
+      "exit": 0,
+      "stdout": "192.168.1.0/24 dev brlan0 table erouter scope link \ndefault via 192.168.0.1 dev erouter0 \ndefault via 192.168.0.1 dev erouter0 metric 1000 \n172.31.0.10 dev ovs-ot scope link \n172.31.0.20 dev ovs-dmz scope link \n172.31.0.30 dev ovs-it scope link \n192.168.0.0/24 dev erouter0 proto kernel scope link src 192.168.0.75 \n192.168.1.0/24 dev brlan0 proto kernel scope link src 192.168.1.1 \nlocal 127.0.0.0/8 dev lo table local proto kernel scope host src 127.0.0.1 \nlocal 127.0.0.1 dev lo table local proto kernel scope host src 127.0.0.1 \nbroadcast 127.255.255.255 dev lo table local proto kernel scope link src 127.0.0.1 \nlocal 172.31.0.1 dev ovs-ot table local proto kernel scope host src 172.31.0.1 \nlocal 172.31.0.1 dev ovs-dmz table local proto kernel scope host src 172.31.0.1 \nlocal 172.31.0.1 dev ovs-it table local proto kernel scope host src 172.31.0.1 \nlocal 192.168.0.75 dev erouter0 table local proto kernel scope host src 192.168.0.75 \nbroadcast 192.168.0.255 dev erouter0 table local proto kernel scope link src 192.168.0.75 \nlocal 192.168.1.1 dev brlan0 table local proto kernel scope host src 192.168.1.1 \nbroadcast 192.168.1.255 dev brlan0 table local proto kernel scope link src 192.168.1.1 \nfd00::/64 dev brlan0 proto kernel metric 256 pref medium\nfd00::/64 dev brlan0 metric 1024 pref medium\nfe80::/64 dev erouter0 proto kernel metric 256 pref medium\nfe80::/64 dev brlan0 proto kernel metric 256 pref medium\nfe80::/64 dev ath1 proto kernel metric 256 pref medium\nlocal ::1 dev lo table local proto kernel metric 0 pref medium\nanycast fd00:: dev brlan0 table local proto kernel metric 0 pref medium\nlocal fd00::1 dev brlan0 table local proto kernel metric 0 pref medium\nanycast fe80:: dev erouter0 table local proto kernel metric 0 pref medium\nanycast fe80:: dev brlan0 table local proto kernel metric 0 pref medium\nanycast fe80:: dev ath1 table local proto kernel metric 0 pref medium\nlocal fe80::3:7fff:fe12:e122 dev ath1 table local proto kernel metric 0 pref medium\nlocal fe80::f49e:a1ff:fe72:6264 dev erouter0 table local proto kernel metric 0 pref medium\nlocal fe80::f49e:a1ff:fe72:6264 dev brlan0 table local proto kernel metric 0 pref medium\nmulticast ff00::/8 dev brlan0 table local proto kernel metric 256 pref medium\nmulticast ff00::/8 dev erouter0 table local proto kernel metric 256 pref medium\nmulticast ff00::/8 dev ath1 table local proto kernel metric 256 pref medium\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "dmcli",
+        "eRT",
+        "getv",
+        "Device.X_WNC_Firewall.InterZonePolicy."
+      ],
+      "exit": 1,
+      "stdout": "\u001b[0;32mCR component name is: eRT.com.cisco.spvtg.ccsp.CR\n\u001b[0;32msubsystem_prefix eRT.\n\u001b[0;32mExecution succeed.\n\u001b[0;32mParameter    1 name: Device.X_WNC_Firewall.InterZonePolicy.1.Enable\n\u001b[0;33m               type:       bool,    value: true \n\u001b[0;32mParameter    2 name: Device.X_WNC_Firewall.InterZonePolicy.1.SourceZone\n\u001b[0;33m               type:     string,    value: LAN \n\u001b[0;32mParameter    3 name: Device.X_WNC_Firewall.InterZonePolicy.1.DestZone\n\u001b[0;33m               type:     string,    value: WAN \n\u001b[0;32mParameter    4 name: Device.X_WNC_Firewall.InterZonePolicy.1.Action\n\u001b[0;33m               type:     string,    value: accept \n\u001b[0;32mParameter    5 name: Device.X_WNC_Firewall.InterZonePolicy.1.Protocol\n\u001b[0;33m               type:     string,    value: all \n\u001b[0;32mParameter    6 name: Device.X_WNC_Firewall.InterZonePolicy.1.SystemDefault\n\u001b[0;33m               type:       bool,    value: true \n\u001b[0;32mParameter    7 name: Device.X_WNC_Firewall.InterZonePolicy.1.SourceIP\n\u001b[0;33m               type:     string,    value:  \n\u001b[0;32mParameter    8 name: Device.X_WNC_Firewall.InterZonePolicy.1.DestIP\n\u001b[0;33m               type:     string,    value:  \n\u001b[0;32mParameter    9 name: Device.X_WNC_Firewall.InterZonePolicy.1.DestPort\n\u001b[0;33m               type:     string,    value:  \n\u001b[0;32mParameter   10 name: Device.X_WNC_Firewall.InterZonePolicy.1.Application\n\u001b[0;33m               type:     string,    value:  \n\u001b[0;32mParameter   11 name: Device.X_WNC_Firewall.InterZonePolicy.1.Schedule\n\u001b[0;33m               type:     string,    value:  \n\u001b[0;32mParameter   12 name: Device.X_WNC_Firewall.InterZonePolicy.1.Priority\n\u001b[0;33m               type:       uint,    value: 0 \n\u001b[0;32mParameter   13 name: Device.X_WNC_Firewall.InterZonePolicy.1.RateLimitEnable\n\u001b[0;33m               type:       bool,    value: false \n\u001b[0;32mParameter   14 name: Device.X_WNC_Firewall.InterZonePolicy.1.RateLimitPPS\n\u001b[0;33m               type:       uint,    value: 0 \n\u001b[0;32mParameter   15 name: Device.X_WNC_Firewall.InterZonePolicy.1.RateLimitBurst\n\u001b[0;33m               type:       uint,    value: 0 \n\u001b[0;32mParameter   16 name: Device.X_WNC_Firewall.InterZonePolicy.1.LogEnabled\n\u001b[0;33m               type:       bool,    value: false \n\u001b[0;32mParameter   17 name: Device.X_WNC_Firewall.InterZonePolicy.1.LogPrefix\n\u001b[0;33m               type:     string,    value:  \n\u001b[0;32mParameter   18 name: Device.X_WNC_Firewall.InterZonePolicy.1.HitCount\n\u001b[0;33m               type:       uint,    value: 1261 \n\n\u001b[0m\u001b[0m",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "systemctl",
+        "is-active",
+        "ccsp-zone-firewall.service"
+      ],
+      "exit": 0,
+      "stdout": "active\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "systemctl",
+        "is-active",
+        "otit-zones.service"
+      ],
+      "exit": 0,
+      "stdout": "active\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "systemctl",
+        "is-active",
+        "kms-cert-manager.service"
+      ],
+      "exit": 0,
+      "stdout": "active\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "systemctl",
+        "is-active",
+        "kms-mqtt-trigger-idevid.service"
+      ],
+      "exit": 0,
+      "stdout": "active\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "systemctl",
+        "is-active",
+        "CcspWebUI.service"
+      ],
+      "exit": 0,
+      "stdout": "active\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "netns",
+        "add",
+        "sr68-ext"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "-n",
+        "sr68-ext",
+        "link",
+        "set",
+        "lo",
+        "up"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "netns",
+        "add",
+        "sr68-ctl"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "-n",
+        "sr68-ctl",
+        "link",
+        "set",
+        "lo",
+        "up"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "link",
+        "add",
+        "sr68ext0",
+        "type",
+        "veth",
+        "peer",
+        "name",
+        "sr68ep0"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "link",
+        "set",
+        "sr68ep0",
+        "netns",
+        "sr68-ext"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "addr",
+        "add",
+        "198.18.68.1/30",
+        "dev",
+        "sr68ext0"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "link",
+        "set",
+        "sr68ext0",
+        "up"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "-n",
+        "sr68-ext",
+        "addr",
+        "add",
+        "198.18.68.2/30",
+        "dev",
+        "sr68ep0"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "-n",
+        "sr68-ext",
+        "link",
+        "set",
+        "sr68ep0",
+        "up"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "-n",
+        "sr68-ext",
+        "route",
+        "add",
+        "default",
+        "via",
+        "198.18.68.1"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "link",
+        "add",
+        "sr68ctl0",
+        "type",
+        "veth",
+        "peer",
+        "name",
+        "sr68cp0"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "link",
+        "set",
+        "sr68cp0",
+        "netns",
+        "sr68-ctl"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "addr",
+        "add",
+        "198.18.69.1/29",
+        "dev",
+        "sr68ctl0"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "link",
+        "set",
+        "sr68ctl0",
+        "up"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "-n",
+        "sr68-ctl",
+        "addr",
+        "add",
+        "198.18.69.2/29",
+        "dev",
+        "sr68cp0"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "-n",
+        "sr68-ctl",
+        "link",
+        "set",
+        "sr68cp0",
+        "up"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "-n",
+        "sr68-ctl",
+        "route",
+        "add",
+        "default",
+        "via",
+        "198.18.69.1"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "-n",
+        "sr68-ctl",
+        "addr",
+        "add",
+        "198.18.69.3/29",
+        "dev",
+        "sr68cp0"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "dmcli",
+        "eRT",
+        "addtable",
+        "Device.X_WNC_Firewall.Zone."
+      ],
+      "exit": 1,
+      "stdout": "\u001b[0;32mCR component name is: eRT.com.cisco.spvtg.ccsp.CR\n\u001b[0;32msubsystem_prefix eRT.\n\u001b[0;32maddtable from/to component(eRT.com.wnc.ccsp.firewall): Device.X_WNC_Firewall.Zone.\n\u001b[0;32mExecution succeed.\n\u001b[0;32mDevice.X_WNC_Firewall.Zone.4. is added.\n\n\u001b[0m\u001b[0m",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "link",
+        "del",
+        "sr68ext0"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "link",
+        "del",
+        "sr68ctl0"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "netns",
+        "del",
+        "sr68-ctl"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "netns",
+        "del",
+        "sr68-ext"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "tests": [],
+  "cleanup": {
+    "namespaces_removed": true,
+    "interfaces_removed": true,
+    "services_restored": true,
+    "test_policy_rules_removed": true,
+    "test_zone_names_removed": true
+  },
+  "passed": false,
+  "configuration_before_sha256": "3f1eced67306e26ef8fc597f81cb42089da08c2aca1b96b90a6284fd8e0e552c",
+  "original_review_metadata": {
+    "origin": "factory",
+    "revision": "1",
+    "reviewed_revision": "",
+    "reviewed_at": ""
+  },
+  "baseline_policy": "\u001b[0;32mCR component name is: eRT.com.cisco.spvtg.ccsp.CR\n\u001b[0;32msubsystem_prefix eRT.\n\u001b[0;32mExecution succeed.\n\u001b[0;32mParameter    1 name: Device.X_WNC_Firewall.InterZonePolicy.1.Enable\n\u001b[0;33m               type:       bool,    value: true \n\u001b[0;32mParameter    2 name: Device.X_WNC_Firewall.InterZonePolicy.1.SourceZone\n\u001b[0;33m               type:     string,    value: LAN \n\u001b[0;32mParameter    3 name: Device.X_WNC_Firewall.InterZonePolicy.1.DestZone\n\u001b[0;33m               type:     string,    value: WAN \n\u001b[0;32mParameter    4 name: Device.X_WNC_Firewall.InterZonePolicy.1.Action\n\u001b[0;33m               type:     string,    value: accept \n\u001b[0;32mParameter    5 name: Device.X_WNC_Firewall.InterZonePolicy.1.Protocol\n\u001b[0;33m               type:     string,    value: all \n\u001b[0;32mParameter    6 name: Device.X_WNC_Firewall.InterZonePolicy.1.SystemDefault\n\u001b[0;33m               type:       bool,    value: true \n\u001b[0;32mParameter    7 name: Device.X_WNC_Firewall.InterZonePolicy.1.SourceIP\n\u001b[0;33m               type:     string,    value:  \n\u001b[0;32mParameter    8 name: Device.X_WNC_Firewall.InterZonePolicy.1.DestIP\n\u001b[0;33m               type:     string,    value:  \n\u001b[0;32mParameter    9 name: Device.X_WNC_Firewall.InterZonePolicy.1.DestPort\n\u001b[0;33m               type:     string,    value:  \n\u001b[0;32mParameter   10 name: Device.X_WNC_Firewall.InterZonePolicy.1.Application\n\u001b[0;33m               type:     string,    value:  \n\u001b[0;32mParameter   11 name: Device.X_WNC_Firewall.InterZonePolicy.1.Schedule\n\u001b[0;33m               type:     string,    value:  \n\u001b[0;32mParameter   12 name: Device.X_WNC_Firewall.InterZonePolicy.1.Priority\n\u001b[0;33m               type:       uint,    value: 0 \n\u001b[0;32mParameter   13 name: Device.X_WNC_Firewall.InterZonePolicy.1.RateLimitEnable\n\u001b[0;33m               type:       bool,    value: false \n\u001b[0;32mParameter   14 name: Device.X_WNC_Firewall.InterZonePolicy.1.RateLimitPPS\n\u001b[0;33m               type:       uint,    value: 0 \n\u001b[0;32mParameter   15 name: Device.X_WNC_Firewall.InterZonePolicy.1.RateLimitBurst\n\u001b[0;33m               type:       uint,    value: 0 \n\u001b[0;32mParameter   16 name: Device.X_WNC_Firewall.InterZonePolicy.1.LogEnabled\n\u001b[0;33m               type:       bool,    value: false \n\u001b[0;32mParameter   17 name: Device.X_WNC_Firewall.InterZonePolicy.1.LogPrefix\n\u001b[0;33m               type:     string,    value:  \n\u001b[0;32mParameter   18 name: Device.X_WNC_Firewall.InterZonePolicy.1.HitCount\n\u001b[0;33m               type:       uint,    value: 1261 \n\n\u001b[0m\u001b[0m",
+  "baseline_services": {
+    "ccsp-zone-firewall.service": "active",
+    "otit-zones.service": "active",
+    "kms-cert-manager.service": "active",
+    "kms-mqtt-trigger-idevid.service": "active",
+    "CcspWebUI.service": "active"
+  },
+  "error": "RuntimeError: cannot parse added instance: \u001b[0;32mCR component name is: eRT.com.cisco.spvtg.ccsp.CR\n\u001b[0;32msubsystem_prefix eRT.\n\u001b[0;32maddtable from/to component(eRT.com.wnc.ccsp.firewall): Device.X_WNC_Firewall.Zone.\n\u001b[0;32mExecution succeed.\n\u001b[0;32mDevice.X_WNC_Firewall.Zone.4. is added.\n\n\u001b[0m\u001b[0m",
+  "services_after_cleanup": {
+    "ccsp-zone-firewall.service": "active",
+    "otit-zones.service": "active",
+    "kms-cert-manager.service": "active",
+    "kms-mqtt-trigger-idevid.service": "active",
+    "CcspWebUI.service": "active"
+  },
+  "forward_policy_after_cleanup": "table inet zone_firewall {\n\tchain forward_zone_policy { # handle 31\n\t\tiifname @zone_LAN_ifaces oifname @zone_WAN_ifaces counter packets 0 bytes 0 accept comment \"zone_policy_1\" # handle 196\n\t}\n}\n",
+  "journal": "",
+  "selinux_mode": "Permissive",
+  "cleanup_errors": [
+    "concurrent or unexpected configuration change; original backup retained, current values preserved"
+  ],
+  "finished": "2026-12-21T16:47:10+0800",
+  "remote_exit": 0
+}

@@ -1,0 +1,79 @@
+{
+  "id": "SR-02-68",
+  "status": "已實施 Applied",
+  "base_commit": "a7c2e69962ee5781937ed17bffecd9449d81229d",
+  "practice_row": 78,
+  "coverage_row": 88,
+  "revision": 16,
+  "changed_cells": [
+    {
+      "sheet": "Revision History",
+      "cell": "A18"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "B18"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "C18"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "D18"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "B78"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "C78"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "D78"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "E78"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B6"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B7"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B8"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B9"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "B10"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "E88"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "G88"
+    }
+  ],
+  "changed_zip_members": [
+    "xl/worksheets/sheet3.xml",
+    "xl/worksheets/sheet1.xml",
+    "xl/worksheets/sheet5.xml"
+  ],
+  "md_xlsx_parity": true,
+  "other_80_practices_preserved": true,
+  "unknown_excel_extensions_preserved": true,
+  "only_documentation_and_test_evidence_published": true
+}
