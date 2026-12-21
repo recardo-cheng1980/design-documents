@@ -1,0 +1,39 @@
+{
+  "id": "SR-02-51",
+  "reason": "備份／還原功能尚未完整實施。\nBackup/restore is not completely implemented.",
+  "status": "未實施 Not applied",
+  "base_commit": "8b86336891f53cafdcbfbaeae27b587e309ffeea",
+  "changed_cells": [
+    {
+      "sheet": "Revision History",
+      "cell": "A19"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "B19"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "C19"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "D19"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "E58"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "G68"
+    }
+  ],
+  "revision": 17,
+  "md_xlsx_match": true,
+  "status_and_other_fields_preserved": true,
+  "other_80_practices_preserved": true,
+  "excel_extensions_preserved": true,
+  "new_dut_tests": false,
+  "change_requested_by_user": true
+}
