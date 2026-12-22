@@ -1,0 +1,9 @@
+{
+  "installed_binary_sha256": "8dd2c257de73700b0199cb2e83acc6e280aa6842d548e1445865054529f99c5b",
+  "build_package_sha256": "8dd2c257de73700b0199cb2e83acc6e280aa6842d548e1445865054529f99c5b",
+  "binary_matches_build_package": true,
+  "ddm_function_address": "0x4640",
+  "poll_start_address": "0x3240",
+  "poll_calls_ddm": false,
+  "compile_define_FEATURE_SFP_DDM": false
+}

@@ -1,0 +1,39 @@
+{
+  "id": "SR-02-54",
+  "description": "透過 Web UI 與 CLI 提供欄位定義一致且可供稽核查閱的元件清冊，包含韌體版本、裝置 MAC 位址、MAC 位址表（MAC、所屬埠及 VLAN）、各埠的管理／連線狀態、速率及雙工模式，以及 SFP 模組的在位狀態、廠商、型號（料號）與序號。模組支援 DDMI 時，提供溫度（°C）、供電電壓（V）、傳送／接收光功率（dBm）；明確區分有效讀值、無模組、不支援及讀取失敗，避免將空值或預設零值當成有效診斷資料。兩種介面的識別資訊、狀態及單位應一致，讀值可因更新時間而不同。\nProvide an auditable component inventory with consistent field definitions through Web UI and CLI: firmware version, device MAC address, MAC address table (MAC, port and VLAN), port administrative/link state, speed and duplex, and SFP presence, vendor, part/model number and serial number. For modules supporting DDMI, report temperature (°C), supply voltage (V) and transmit/receive optical power (dBm). Distinguish valid readings, absent modules, unsupported diagnostics and read errors; do not treat empty/default-zero values as valid diagnostics. Identity, state and units shall agree across both interfaces; readings may differ with collection time.",
+  "status": "未實施 Not applied",
+  "base_commit": "27b443cfefa5d2cbef3a78c7a3bee676f35c9bc1",
+  "changed_cells": [
+    {
+      "sheet": "Revision History",
+      "cell": "A20"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "B20"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "C20"
+    },
+    {
+      "sheet": "Revision History",
+      "cell": "D20"
+    },
+    {
+      "sheet": "安全設計實際做法 Practice",
+      "cell": "B61"
+    },
+    {
+      "sheet": "v0.4 對照與證據",
+      "cell": "G71"
+    }
+  ],
+  "revision": 18,
+  "md_xlsx_match": true,
+  "status_and_other_fields_preserved": true,
+  "other_80_practices_preserved": true,
+  "excel_extensions_preserved": true,
+  "scope": "documentation detail; separate existing DUT SFP/DDMI inspection; no full item reassessment",
+  "change_requested_by_user": true
+}

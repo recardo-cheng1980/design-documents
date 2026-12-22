@@ -1,0 +1,6 @@
+{
+  "command": "python3 -c 'import subprocess,json\np=subprocess.run(['\"'\"'journalctl'\"'\"','\"'\"'-k'\"'\"','\"'\"'--since'\"'\"','\"'\"'2026-12-22 09:20:00'\"'\"','\"'\"'--no-pager'\"'\"','\"'\"'-o'\"'\"','\"'\"'cat'\"'\"'],text=True,capture_output=True,timeout=12)\nrows=[x for x in p.stdout.splitlines() if '\"'\"'avc:'\"'\"' in x and '\"'\"'denied'\"'\"' in x and any(y in x for y in ['\"'\"'Sfp'\"'\"','\"'\"'sfp'\"'\"','\"'\"'i2c'\"'\"','\"'\"'jst'\"'\"'])]\nq=subprocess.run(['\"'\"'systemctl'\"'\"','\"'\"'is-active'\"'\"','\"'\"'ccsp-sfp-agent.service'\"'\"','\"'\"'CcspWebUI.service'\"'\"'],text=True,capture_output=True)\nprint(json.dumps({'\"'\"'journal_exit'\"'\"':p.returncode,'\"'\"'journal_error'\"'\"':p.stderr,'\"'\"'matching_avc_denial_records'\"'\"':len(rows),'\"'\"'services'\"'\"':q.stdout.splitlines(),'\"'\"'selinux_excluded_from_apply_status'\"'\"':True}))\n'",
+  "exit": 0,
+  "stdout": "{\"journal_exit\": 0, \"journal_error\": \"\", \"matching_avc_denial_records\": 0, \"services\": [\"active\", \"active\"], \"selinux_excluded_from_apply_status\": true}\n\n",
+  "stderr": ""
+}

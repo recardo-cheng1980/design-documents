@@ -1,0 +1,1 @@
+{"command":"python -m pytest -q -p no:cacheprovider meta-wnc/tests/static/sfp/test_sfp_status_contract.py","passed":8,"failed":0,"scope":"source contract only; not physical DDMI validation"}

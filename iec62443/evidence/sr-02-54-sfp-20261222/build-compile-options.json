@@ -1,0 +1,26 @@
+[
+  {
+    "file": "build/tmp/work/armv8-2a-qcom-linux/ccsp-sfp-agent/1.0.0/temp/log.do_compile",
+    "compile_commands": 1,
+    "ddm_define_present": false,
+    "first_command": "aarch64-qcom-linux-gcc  -march=armv8.2-a+crypto -mbranch-protection=standard -fstack-protector-strong  -O2 -D_FORTIFY_SOURCE=2 -Wformat -Wformat-security -Werror=format-security --sysroot=/home/t1-25004304/work/project/qli2.0/develop_v2_0/build/tmp/work/armv8-2a-qcom-linux/ccsp-sfp-agent/1.0.0/recipe-sysroot -DPACKAGE_NAME=\\\"ccsp-sfp-agent\\\" -DPACKAGE_TARNAME=\\\"ccsp-sfp-agent\\\" -DPACKAGE_VERSION=\\\"1.0.0\\\" -DPACKAGE_STRING=\\\"ccsp-sfp-agent\\ 1.0.0\\\" -DPACKAGE_BUGREPORT=\\\"\\\" -DPACKAGE_URL=\\\"\\\" -DPA"
+  },
+  {
+    "file": "build/tmp/work/armv8-2a-qcom-linux/ccsp-sfp-agent/1.0.0/temp/log.do_compile.1349375",
+    "compile_commands": 1,
+    "ddm_define_present": false,
+    "first_command": "aarch64-qcom-linux-gcc  -march=armv8.2-a+crypto -mbranch-protection=standard -fstack-protector-strong  -O2 -D_FORTIFY_SOURCE=2 -Wformat -Wformat-security -Werror=format-security --sysroot=/home/t1-25004304/work/project/qli2.0/develop_v2_0/build/tmp/work/armv8-2a-qcom-linux/ccsp-sfp-agent/1.0.0/recipe-sysroot -DPACKAGE_NAME=\\\"ccsp-sfp-agent\\\" -DPACKAGE_TARNAME=\\\"ccsp-sfp-agent\\\" -DPACKAGE_VERSION=\\\"1.0.0\\\" -DPACKAGE_STRING=\\\"ccsp-sfp-agent\\ 1.0.0\\\" -DPACKAGE_BUGREPORT=\\\"\\\" -DPACKAGE_URL=\\\"\\\" -DPA"
+  },
+  {
+    "file": "build/tmp/work/armv8-2a-qcom-linux/ccsp-sfp-agent/1.0.0/temp/log.do_compile.3189622",
+    "compile_commands": 1,
+    "ddm_define_present": false,
+    "first_command": "aarch64-qcom-linux-gcc  -march=armv8.2-a+crypto -mbranch-protection=standard -fstack-protector-strong  -O2 -D_FORTIFY_SOURCE=2 -Wformat -Wformat-security -Werror=format-security --sysroot=/home/t1-25004304/work/project/qli2.0/develop_v2_0/build/tmp/work/armv8-2a-qcom-linux/ccsp-sfp-agent/1.0.0/recipe-sysroot -DPACKAGE_NAME=\\\"ccsp-sfp-agent\\\" -DPACKAGE_TARNAME=\\\"ccsp-sfp-agent\\\" -DPACKAGE_VERSION=\\\"1.0.0\\\" -DPACKAGE_STRING=\\\"ccsp-sfp-agent\\ 1.0.0\\\" -DPACKAGE_BUGREPORT=\\\"\\\" -DPACKAGE_URL=\\\"\\\" -DPA"
+  },
+  {
+    "file": "build/tmp/work/armv8-2a-qcom-linux/ccsp-sfp-agent/1.0.0/temp/log.do_compile.880837",
+    "compile_commands": 1,
+    "ddm_define_present": false,
+    "first_command": "aarch64-qcom-linux-gcc  -march=armv8.2-a+crypto -mbranch-protection=standard -fstack-protector-strong  -O2 -D_FORTIFY_SOURCE=2 -Wformat -Wformat-security -Werror=format-security --sysroot=/home/t1-25004304/work/project/qli2.0/develop_v2_0/build/tmp/work/armv8-2a-qcom-linux/ccsp-sfp-agent/1.0.0/recipe-sysroot -DPACKAGE_NAME=\\\"ccsp-sfp-agent\\\" -DPACKAGE_TARNAME=\\\"ccsp-sfp-agent\\\" -DPACKAGE_VERSION=\\\"1.0.0\\\" -DPACKAGE_STRING=\\\"ccsp-sfp-agent\\ 1.0.0\\\" -DPACKAGE_BUGREPORT=\\\"\\\" -DPACKAGE_URL=\\\"\\\" -DPA"
+  }
+]

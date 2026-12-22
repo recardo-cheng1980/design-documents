@@ -1,0 +1,26 @@
+[
+  {
+    "path": "/usr/www2/jstapi/sfp_status.jst",
+    "sha256": "c443d3c08e06214bf4d88838de276282e97c1042d7776c0847132fdd75357b9c",
+    "bytes": 1625,
+    "local_inspection_file": "/tmp/sr0254-installed-sfp_status.jst"
+  },
+  {
+    "path": "/usr/www2/jstapi/_common.jst",
+    "sha256": "30412b957d75c42483d3befe50964b5665c438ab2fd814800a9f2dcab0baa5dc",
+    "bytes": 32694,
+    "local_inspection_file": "/tmp/sr0254-installed-_common.jst"
+  },
+  {
+    "path": "/usr/etc/ccsp/sfp/SfpSsp_dm.xml",
+    "sha256": "a54b5ff3a5d6c4c1ca85ec6052151c3a25d445d72737ab8d4f3a76afc1314793",
+    "bytes": 4775,
+    "local_inspection_file": "/tmp/sr0254-installed-SfpSsp_dm.xml"
+  },
+  {
+    "path": "/usr/sbin/CcspSfpSsp",
+    "sha256": "8dd2c257de73700b0199cb2e83acc6e280aa6842d548e1445865054529f99c5b",
+    "bytes": 70496,
+    "local_inspection_file": "/tmp/sr0254-installed-CcspSfpSsp"
+  }
+]
