@@ -4,6 +4,14 @@
 範圍：Restored、Provisioned、Commissioned；每階段 96 個情境，共 288 個 stage／case 組合。  
 狀態：**測試計畫與預期結果；本文件不表示實測已完成或全部通過。**
 
+## 必要測試條件（端到端）
+
+- 憑證由正式 `/api/v2/ssh-sign/:plane` 簽發。
+- 從 `remote.dut` 實際 SSH 登入 DMZ／IT。
+- Host／OT 的憑證第二跳使用 `dmzctl import <role> <ticket>` 傳入私鑰與憑證，再執行 `connect <role> <ticket>`；成功案例須確認目標 shell、`help` 與退出回原 DMZ session 的流程。
+
+憑證申請可由 Linux 控制端完成；SSH、匯入與 custom shell 操作必須由 `remote.dut` 發起。預期拒絕案例依各 stage／case 記錄第一 hop／第二 hop 的拒絕結果；未到達目標不能視為目標驗證通過。
+
 ## 測試規則
 
 - 所有 SSH client session 均由獨立 LAN client 發起。DUT 僅擔任 server、受控 transit，以及行政驗證通道。
