@@ -1,123 +1,104 @@
-# IQ-9075 組態備份簽章與還原驗證設計
+# IQ-9075 組態備份簽章、跨階段遷移與還原設計
 
-**狀態 / Status** — Design proposal · 2026-12-23 · Recardo
+**狀態**　設計提案 · 2026-12-23 · Recardo
 
-**設計決策 / Design decision** — 本產品各階段的備份與還原只處理同機的非機敏組態。Bootstrap 與 provisioned 採 HMAC-SHA-256，免數位簽章。開始 commissioning 時關閉未簽章通道。Commissioned 匯出須經專用 TPM 金鑰簽署，還原前在軟體驗證簽章及 HMAC。所有舊的未簽章備份均拒絕還原。本設計使用未加密的備份封裝。
+各階段只允許備份同一台裝置上列入允許清單的**非機敏組態**。Bootstrap 與 Provisioned 的備份使用 HMAC-SHA-256，免數位簽章。Commissioned 的備份須同時具備本機 HMAC 與專用 TPM 金鑰的數位簽章。兩種格式均不加密。還原在軟體完成所需驗證，再套用組態。
 
-All stages back up and restore only allowlisted non-confidential settings on the originating device. Bootstrap and provisioned use HMAC-SHA-256. Commissioned backups additionally require a signature from a dedicated TPM key. Restore verifies both controls in software and rejects every unsigned archive after commissioning. The package is unencrypted.
+舊備份若要帶到 Commissioned，管理者須在切換前上傳並預先驗證。裝置在切換後將核准資料重新封裝為新的簽章備份。一般還原入口在切換後一律拒絕舊的未簽章檔；遷移完成也不會自動套用組態。
 
-This proposal details [ID40 SD-01-024/025/026/054/055/056](ID40_產品安全設計規格表_v0.5.md) and [ID58 SR-02-53/54/55/63/65](ID58_產品安全設計最佳做法清單_v0.5.md). The confidential-data branch of SR-02-54 remains outside this product backup scope. Before claiming conformance, align the existing ID40/ID58 wording for stage applicability and the selected HMAC profile. This proposal changes no implementation status.
+本提案對應 [ID40 SD-01-024／025／026／054／055／056](ID40_產品安全設計規格表_v0.5.md) 及 [ID58 SR-02-53／54／55／63／65](ID58_產品安全設計最佳做法清單_v0.5.md)。備份範圍限非機敏資料。正式判定符合性前，須對齊 ID40／ID58 的簽章適用階段與 HMAC 格式。本提案不變更需求或實施狀況。
 
-## Current design and DUT evidence
+## 現行程式與 DUT 證據
 
-| Area | Observed in source or on DUT | Implication |
+| 觀察項目 | 已確認的行為 | 對設計的影響 |
 | --- | --- | --- |
-| Package generation and verification | Web JST calls the CfgMgmt RBUS model. The v1 HAL writes an empty signature slot and skips ECDSA verification when that slot is empty. HMAC and AES-GCM are separate checks. The HAL is statically linked to the agent. | Use explicit v2 stage policies. A zero-length v1 signature field cannot identify an approved early-stage profile. Update agent and HAL together. |
-| Current symmetric material | The packaged HAL has a hardware-seed stub and uses local software-managed key material. Its backup snapshot includes broad system configuration. | The new export must build its payload from a positive list of approved non-confidential fields. Existing broad snapshots do not establish that property. |
-| Jobs and application | CfgMgmt releases the general RBUS state mutex before backup/restore work, shares some staging names and exposes shared result fields. Agent code reaches an archive extraction path before a comprehensive member/destination/schema check. | Add explicit job admission, isolation, request-bound results and a data-only staging boundary. Package trust alone cannot authorize restored content. |
-| KMS lifecycle | KMS has separate bootstrap and commissioned stores, purpose-specific key material, one writer for state changes, an endpoint lease, generation leases for some signers and a durable TPM reset fence. | Reuse the ownership and lifecycle patterns. Existing writer and lease locks do not gate other processes' TPM sessions. |
-| Existing brokers | LDAP and syslog use scoped PKCS#11 signing proxies. OT/DMZ MQTT use their own broker units. Source also has a separate audit-seal TPM path. | Reuse the pattern of scoped Host-side signing. Do not route backup calls through the MQTT, LDAP, SIEM or audit identities. |
-| DUT read-only snapshot | IQ-9075 engineering image v2.0, deployment `c4aa84e44806…`, bootstrap, observed 2026-12-23 11:30–11:36 UTC+8. WebUI, CfgMgmt, KMS, OT MQTT signer and `tpm2-abrmd` were active. Sampled IT LDAP and syslog signers were inactive. | A follow-up at 11:49 UTC+8 found the active selector at bootstrap and both provisioning and commissioning markers absent. This establishes the bootstrap state of the sampled deployment. |
-| TPM and verifier on DUT | `tpm2-abrmd` was configured for **88 connections** and held an open TPM device descriptor. The sampled CfgMgmt, KMS and OT signer main processes held none at inspection. KMS installed source hash matched the checkout. The installed v1 vendor public key failed an OpenSSL public-key parse. SELinux was Permissive. | Device descriptor sampling is not a workload or client-count measurement. An earlier commissioned DV2 did hit connection admission pressure at a lower limit. Confirm commissioned coexistence and enforcing policy before release. |
+| 備份與還原 | Web JST 呼叫 CfgMgmt 的 RBUS 資料模型。目前 v1 HAL 產生空簽章欄位，解析遇到此欄位時略過 ECDSA 驗章。既有 v1 另驗證 HMAC 與 AES-GCM。HAL 靜態連結至 CfgMgmt。 | 新版使用明確的 v2 階段格式，並同步更新 agent 與 HAL。 |
+| 資料範圍與處理 | 現有匯出取得範圍較廣的系統設定；v1 HAL 的硬體種子介面仍為 stub。Agent 有共用暫存路徑及結果欄位，組態解包前也缺乏完整的成員、目的路徑及 schema 檢查。 | 由核准欄位逐一產生新格式，隔離每筆工作。在解析成候選組態後，交由各設定的擁有模組套用。 |
+| KMS 生命週期 | 既有 KMS 將 Bootstrap 與 Commissioned 使用的 PKCS#11 store 分開，由單一寫入端更新身分與階段。部分簽章代理使用世代租約，TPM reset 有持久的重置阻擋標記。 | 沿用現有所有權、租約與原子發布模式。不同程序的 TPM 存取仍由資源管理器協調。 |
+| 簽章代理 | LDAP、MQTT、Syslog 各有用途限定的代理服務，audit seal 也有獨立 TPM 路徑。 | 新增備份專用簽章代理，沿用 Host 的 `tpm2-abrmd`。 |
+| DUT 階段 | 工程映像 v2.0，OSTree 部署 `c4aa84e44806…`，於 2026-12-23 11:30–11:49 UTC+8 查核。KMS selector 為 Bootstrap，Provisioned 與 Commissioned 標記均不存在。 | 本次只確認 Bootstrap 狀態。Provisioned、Commissioned 及切換流程待驗收。 |
+| DUT 服務與驗章 | WebUI、CfgMgmt、KMS、OT MQTT 簽章代理及 `tpm2-abrmd` 運行中。資源管理器設定的連線上限為 88，且有開啟 TPM。取樣時 CfgMgmt、KMS 與 OT 簽章代理主程序沒有直連 TPM 的檔案描述符。KMS 安裝檔符合 checkout，v1 廠商驗章公鑰無法由 OpenSSL 解析，SELinux 為 Permissive。 | 連線上限與單次取樣不能證明並行簽章容量。須以 Commissioned 映像驗收資源競爭、金鑰信任及 SELinux enforcing。 |
 
-The read-only DUT check inspected service state, file metadata, a public-key parse and a narrow journal scan. No backup, restore, signing, reset or load test was run. Firmware source baseline is `4d48a74485ef46112a6467cba839c6a07d781272`. Relevant product repository paths are `hal-cfgmgmt/files/src/hal_cfgmgmt_pkg.c`, `hal-cfgmgmt/files/src/hal_cfgmgmt_key.c`, `CfgMgmtSsp/cfgmgmt_handlers.c`, `kms-cert-manager/files/{kms-cert-manager.py,identity_bundle.py,kms-tpm-reset}`, and `rsyslog-tpm-forward/files/rsyslog-tpm-sign-proxy.service`, under their respective `meta-wnc` recipes. Historical TPM pressure and its mitigation are in `docs/siem-tpm-connection-pressure-plan.md` and `docs/tpm-connection-limit-plan.md` in the product repository.
+原始碼基準為 `4d48a74485ef46112a6467cba839c6a07d781272`。產品倉庫參考檔案為 `hal_cfgmgmt_pkg.c`、`hal_cfgmgmt_key.c`、`CfgMgmtSsp/cfgmgmt_handlers.c`、`kms-cert-manager.py`、`identity_bundle.py`、`kms-tpm-reset` 及 `rsyslog-tpm-sign-proxy.service`。既有 TPM 競爭紀錄見產品倉庫的 `docs/siem-tpm-connection-pressure-plan.md` 和 `docs/tpm-connection-limit-plan.md`。這次 DUT 查核只讀取服務、狀態及公開金鑰中繼資料，未執行備份、簽署、還原、遷移、壓力測試或重置。
 
-## Broker decision
+## 三個階段的政策
 
-Use **two separate boundaries**. The existing TPM resource manager remains the Host endpoint for TPM transport and resource virtualization. In commissioned mode, a new KMS-owned backup endpoint enforces caller identity, purpose, generation, deadlines and admission. Bootstrap and provisioned jobs use the local integrity key without opening the broker or a TPM session. A general system-wide signing broker would widen scope and change the isolation of deployed services. The backup broker does not synchronize independent consumers, and the 88-connection limit is not a throughput or authorization-session guarantee.
+| 裝置狀態 | 判斷依據 | 備份與還原政策 |
+| --- | --- | --- |
+| Bootstrap | KMS selector 在 Bootstrap，尚無已完成的工廠佈建或 commissioning 狀態，且本機早期生命週期紀錄有效。 | 使用 `EARLY_INTEGRITY`。匯出與還原只處理非機敏組態，以本機 HMAC 驗證，不使用備份 TPM。 |
+| Provisioned | 工廠 IDevID 與 SSH 信任已驗證並發布 `.provisioned`，KMS selector 仍在 Bootstrap。 | 沿用早期格式及同一把 HMAC 金鑰。同機可還原 Bootstrap 或 Provisioned 備份。Bootstrap 不接受 Provisioned 來源的備份。 |
+| 切換至 Commissioned | 切換程序已持久化「只允許簽章」狀態。系統正在確認 `.commissioned`、Commissioned selector 與備份所需的金鑰及公鑰信任紀錄。 | 暫停一般備份與還原。已預先驗證的遷移工作等待 Commissioned 就緒。 |
+| Commissioned | `.commissioned`、Commissioned selector、已鎖定的簽章政策及本機驗證資料均一致。 | 匯出使用 `COMMISSIONED_SIGNED`，須有可用 TPM 簽章代理。一般還原僅接受已驗章的 Commissioned 格式。HMAC 與簽章均以軟體驗證。 |
 
-| Option | Decision |
-| --- | --- |
-| CfgMgmt opens a TPM device or loads the local PKCS#11 store | Reject for this design. It gives the root-running configuration agent an additional key path and makes its concurrency and key lifecycle harder to govern. |
-| Reuse an existing LDAP, MQTT, syslog or audit signer | Reject. Those endpoints have different identity policies, principals, consumers and failure behavior. |
-| Add signing to the general KMS request dispatcher | Reuse lifecycle decisions and utilities. Keep online backup operations off the general writer path, which can be busy with provisioning or renewal. |
-| Dedicated backup endpoint with existing `tpm2-abrmd` | Proposed. One local request path, one active TPM operation, a fixed signing purpose and no provision/reset operations exposed to CfgMgmt. Explicitly configure the resource-manager TCTI in the selected provider/helper and verify it on the release image. |
+Provisioned 是產品生命週期狀態，沿用 Bootstrap 的 TPM store。`.first-certs-ready` 只觸發首次憑證流程。`.commissioned` 和 TPM selector 由既有流程分別發布，單一標記不足以判定備份就緒。CfgMgmt 從受保護的 Host 狀態取得政策，並在工作進入及最終提交時再次檢查。
 
-KMS owns the backup signing key. The backup broker exposes one purpose-specific signing operation through a Host-only Unix socket. Socket ownership and mode govern admission, and the broker verifies peer credentials and the dedicated CfgMgmt client security domain. CfgMgmt currently runs as root, so UID 0 alone cannot identify it. Verify explicit allow/deny policy under SELinux enforcing before enabling the feature. The broker owns selection of the token, key and algorithm. It accepts a versioned request containing the authorized job ID, lifecycle epoch, canonical package header and payload digest. The request is valid for one job and signing generation. The broker checks the profile, device binding and generation and constructs the domain-separated signing input. CfgMgmt remains responsible for validated snapshot contents and digest computation. The broker performs no restore operation.
+開始切換時，commissioning 擁有端取得生命週期排他租約，關閉早期工作、推進世代，並持久化只允許簽章的政策與選定的遷移紀錄。已持有提交租約的早期工作可先完成；其餘舊世代工作在提交前被拒絕。切換中斷後依持久化狀態續行，標記異常或金鑰缺少時拒絕操作。切換後淘汰早期 HMAC 金鑰。量產需驗證政策紀錄的防回滾能力，且開機與更新政策不能回到忽略該政策的映像。
 
-## Package profiles and trust
+## Backup broker 與套件信任
 
-CfgMgmt selects the accepted format from protected device state. The archive profile ID must match the runtime policy. Use separate `EARLY_INTEGRITY` and `COMMISSIONED_SIGNED` layouts under version 2. Both profiles are unencrypted and accept only non-confidential configuration. Generate the payload by enumerating approved data fields by name and type. Exclude credentials, private keys, TPM objects, trust stores and lifecycle state. Reject unknown, unclassified or confidential data on both export and restore. Do not pass the current broad system snapshot through to the new format.
+KMS 管理 **Commissioned 專用的 TPM P-256 簽章金鑰**。代理僅透過 Host Unix socket 提供備份簽署，沿用 `tpm2-abrmd` 的資源管理通道。備份不直連 TPM，也不借用 MQTT、LDAP、Syslog、IDevID、LDevID、韌體或稽核金鑰。一般還原與遷移的前置驗證皆由 CfgMgmt 在軟體處理。
 
-- **Local HMAC keys.** Generate a dedicated 256-bit key with the OS CSPRNG at authorized early initialization. Bootstrap and provisioned share it. Create a separate 256-bit key at commissioned activation using the same mechanism. Persist each atomically in protected CfgMgmt-owned state (0700 directory and 0600 file with the service's label). Archive contents do not carry the key. A missing or unreadable key on an initialized device fails the operation. Restore never creates a key. All HMAC calculation and verification uses software.
-- **TPM signing key.** Provision a dedicated non-exportable P-256 signing key in the commissioned KMS store. Use ECDSA with SHA-256 and a fixed 64-byte `r || s` representation. Check TPM key attributes, proof of possession and provider encoding before activation. Reserve factory IDevID, SSH, LDevID, firmware and audit keys for their separate purposes.
-- **Trust registry.** KMS publishes the public SPKI, its SHA-256 key ID, device binding, backup purpose, generation and status as one protected record. CfgMgmt reads it without calling TPM or KMS. Restore selects a public key only from this registry and honors retirement and revocation.
-- **Wire format.** Use a bounded, canonical network-order header with exact version/profile, target device and compatibility, schema, origin stage, HMAC key ID, backup ID and lengths. The commissioned header also identifies the signing key and generation. Use distinct, fixed domain prefixes for early HMAC, commissioned HMAC and commissioned signature. Each NUL-terminated prefix is part of the authentication input. Encode the header and payload once and reject non-canonical fields or trailing bytes.
-- **Early profile.** Store `header || payload || HMAC`. Compute the 32-byte HMAC-SHA-256 over the early domain, header and payload. Compare the tag in constant time before any apply.
-- **Commissioned profile.** Store `header || payload || HMAC || signature`. Compute the 32-byte HMAC-SHA-256 over the commissioned HMAC domain, header and payload. Define `body_digest = SHA-256(payload || HMAC)`. The broker signs `SHA-256(signature_domain || header || body_digest)` with the selected TPM key. An ECDSA signature binds both the header and payload bytes as well as the HMAC. Verify the exact length and both authentication fields. Use a known signature vector to detect representation or double-hash errors.
-- **Limits.** Start with the current 1 MiB compressed payload budget and 4 KiB header cap. Reject oversized input. Approve decompressed size, record count and per-field bounds in the data schema. Job staging, the archive and the approved configuration remain data only.
+代理透過 socket 權限、連線端程序憑據與 CfgMgmt 專用 SELinux domain 驗證呼叫者。現行 CfgMgmt 以 root 執行，UID 0 不足以識別受信任服務。用途限定的請求包含格式版本、工作 ID、生命週期世代、核准套件標頭與內容摘要。代理核對工作、裝置與簽章世代，再選定金鑰與演算法。資料 schema 及摘要正確性由 CfgMgmt 負責。發行前須證明 Web、一般 RBUS 呼叫者與區域程序無法直接操作代理。
 
-## Backup and restore flow
+- **資料允許清單**　依欄位名稱與型別擷取非機敏設定。帳密、私鑰、TPM 物件、信任資料、生命週期設定、未知欄位與可執行內容都不得進入套件。匯出、遷移準備、遷移輸出及還原均執行對應檢查。資料分類不明時拒絕工作。
+- **本機 HMAC 金鑰**　首次獲准初始化時，以系統密碼學亂數產生 32 位元組。Bootstrap 與 Provisioned 共用一把，Commissioned 啟用時另生成一把。由 CfgMgmt 負責原子保存，目錄權限 0700、金鑰檔 0600，並使用專用 SELinux 標籤。金鑰不進入備份。已初始化裝置的金鑰遺失或不可讀時，還原拒絕操作。
+- **簽章與公鑰信任**　由 TPM 產生不可匯出的專用金鑰。KMS 確認屬性與持有證明後，原子發布公鑰 SPKI、其 SHA-256 識別碼、裝置、用途、世代及狀態。驗章以本機受保護紀錄為準。套件只能指定識別碼。使用 ECDSA P-256／SHA-256，簽章以固定 64 位元組的 `r || s` 編碼，驗收 provider 輸出、編碼轉換及摘要計算。
+- **v2 格式**　保留 `.rdkcfg`，嚴格比對版本、設定檔類型、裝置、來源階段、schema、相容性、HMAC 金鑰 ID、備份 ID 與長度。Commissioned 額外帶簽章金鑰 ID 和世代。欄位使用明確的網路位元組序。限制標頭 4 KiB、壓縮內容 1 MiB，解壓縮大小、筆數與各欄位界限由 schema 規範。拒絕任何尾隨資料及非標準編碼。
+- **早期套件**　格式為 `header || payload || HMAC`。HMAC-SHA-256 涵蓋早期格式專用前綴、標頭及完整內容。還原在任何套用前以固定時間比較驗證值。
+- **Commissioned 套件**　格式為 `header || payload || HMAC || signature`。先以 Commissioned 專用前綴及本機金鑰計算 HMAC。簽署摘要為 `SHA-256(signature_domain || header || SHA-256(payload || HMAC))`。專用前綴含固定終止位元組。簽章涵蓋標頭、組態內容及 HMAC。還原驗證兩者及確切檔案長度。
+
+## 一般備份與還原
+
+1. Web／CLI 依入口政策授權管理角色，CfgMgmt 建立與操作者、工作 ID 及生命週期世代綁定的私有暫存。維持單一相關工作，避免重複套用或回傳前一筆備份。
+2. 早期匯出只計算 HMAC。Commissioned 匯出先計算 HMAC 與摘要，向專用代理請求簽章，驗證封裝結果後再原子發布。代理失敗時回報工作失敗。
+3. 還原先固定待驗證的檔案內容，再驗證格式、同機身分與所需完整性控制。Commissioned 如遇缺少簽章、非信任金鑰、撤銷、世代政策不符或 HMAC 錯誤，均在套用前拒絕。已保留本機公鑰及對應 HMAC 資料時，可離線還原，無需 TPM。
+4. 以驗證過的內容建立候選組態，檢查目的路徑、資料類型、檔案模式與 schema。取得提交租約後再檢查階段及信任政策，由擁有模組交易式套用。失敗回復上一致狀態。成功後核對生效值及既定安全基準。
+
+## Bootstrap／Provisioned 備份遷移至 Commissioned
+
+遷移適用於新格式的同機 `EARLY_INTEGRITY` 備份。管理者須在裝置仍為 Bootstrap 或 Provisioned 時選定檔案。若到 Commissioned 才拿到未預先驗證的舊檔，裝置會拒絕一般還原及遷移。
 
 ```mermaid
-flowchart TD
-    A[Authorized backup or restore] --> P{Trusted device stage}
-    P -->|Bootstrap or provisioned| H[Non-confidential data and local HMAC]
-    P -->|Commissioning transition| X[Reject job]
-    P -->|Commissioned| C{Operation}
-    C -->|Backup| S[KMS broker signs via tpm2-abrmd and TPM]
-    S --> W[Publish signed backup with HMAC]
-    C -->|Restore| V[Verify signature and HMAC in software]
-    V -->|Unsigned or invalid| X
-    V -->|Valid| T[Validate data and apply transactionally]
-    H -->|Restore with valid HMAC| T
-    H -->|Backup| Y[Publish early backup with HMAC]
-    H -->|Restore with invalid HMAC| X
+flowchart LR
+    A["切換前選定早期備份"] --> B{"同機、格式、HMAC<br/>及非機敏 schema 均通過？"}
+    B -->|否| X["拒絕並記錄"]
+    B -->|是| C["封存已驗證資料<br/>登錄遷移 ID 與摘要"]
+    C --> D["寫入切換紀錄<br/>關閉未簽章通道"]
+    D --> E["Commissioned 就緒<br/>管理者確認遷移"]
+    E --> F["重新檢查政策及資料<br/>建立新的 HMAC 與 TPM 簽章"]
+    F --> G["發布新的簽章備份"]
+    G --> H["管理者視需要進行一般還原"]
+    I["未預先驗證的舊未簽章檔"] --> X
 ```
 
-**Common job admission.** Authorize the administrator in each Web mode and the downstream managed command boundary. Assign a job ID, snapshot the trusted lifecycle epoch and use private staging with immutable inputs. Keep the authorization, snapshot and download tied to that job. Recheck the runtime profile under a commit lease before publishing or applying. A validation failure produces no package or configuration change.
-
-**Early export and restore.** Use only `EARLY_INTEGRITY` with the local key and strict non-sensitive schema. Export authenticates the completed, classified payload. Restore verifies the exact bytes and device binding, revalidates every field under the same policy and applies only approved values. The bootstrap archive may be restored in provisioned on the same device while the early integrity key is retained. A provisioned-origin archive requires at least provisioned. Commissioning never imports or signs an early archive. While still pre-commissioned, apply any planned early recovery and verify its live configuration. After commissioning, export a fresh signed backup from that live state.
-
-**Commissioned export.** Build the approved non-confidential payload in private staging. Compute HMAC and digest in software. Request one scoped TPM signature through the broker. Verify the signature over the assembled package, then recheck signing generation and lifecycle under the commit lease before atomic publication. An unavailable signer fails the job.
-
-**Commissioned restore.** Require version 2, the commissioned profile, the originating device and a valid signature from a trusted backup key. Stage the file once and verify the signature and HMAC over the same bytes using the locally retained public registry and HMAC secret. Recheck trust and lifecycle under the commit lease before apply. The restore path uses no TPM session and can work offline with the retained local trust and HMAC material.
-
-**Apply and recovery.** Validate paths, regular-file types, modes and schema for both profiles. Exclude executable content and policy-controlled destinations. Use the owning configuration modules with a durable transaction and rollback. Confirm effective values and the approved baseline after commit or reboot.
-
-Return generic user-visible failures and structured audit causes such as busy, timeout, stale job, untrusted signer, failed integrity or schema rejection. Associate actor and job ID with each outcome. Do not log private data, raw keys, configuration contents, or provider diagnostics containing secret values.
-
-## TPM contention and races
-
-| Race or failure | Design rule | Acceptance |
-| --- | --- | --- |
-| Parallel backup/restore or duplicate request | One admitted CfgMgmt job per device across Web and other managed interfaces. Acquire the operation gate before copying job inputs, including any settings previously held by the RBUS model. Bind snapshot, results and download to that job. One in-flight backup-broker TPM operation with immediate busy for an additional operation. Job IDs are single use within the lease/epoch. | Concurrent requests yield one admitted job and explicit busy or the same status for a replay. No shared staging, stale results, second publication or double apply. |
-| TPM admission, session/object exhaustion or slow command | Keep at most one active backup worker context through `tpm2-abrmd`. Scope to the phase store and open/close the PKCS#11 session for the operation. Use structured transient errors, a monotonic deadline and bounded, jittered retries only before a definitive result. Initial test targets are 3 seconds per provider attempt and at most one retry inside an 8-second deadline per broker call. Calibrate on commissioned DV2. | Signed export remains bounded under overlap with MQTT, LDAPS, SIEM, CWMP and renewal. The broker returns busy/timeout without unsigned fallback. Existing sessions meet their agreed latency, connection and readiness baselines. |
-| Worker timeout, peer disconnect or restart | Use bounded worker lifetimes in the backup unit cgroup. The active worker keeps its shared lifecycle lease until context teardown, including if the dispatcher crashes. On deadline, stop and reap only that backup worker and close its context. The backup failure path leaves global TPM contexts and resource-manager service state alone. If termination or session release is unconfirmed, deny new backup work until worker ownership and resource cleanup are established. Do not retry a request whose previous worker might still run. | Under controlled worker failure, no orphan worker, repeating session growth or partial file remains. New work starts only after cleanup or explicit recovery. |
-| Key rotation or phase change between export steps | Use a KMS-owned lifecycle lease and generation snapshot. Every job captures a single lifecycle epoch and profile. Commissioned export pins the signer and HMAC generation. Commissioned restore pins the trust registry and required HMAC generation. Recheck before and after each TPM operation and under the commit lease. Phase activation and rotation use the matching exclusive lease. A change invalidates the job; retry starts a new snapshot. | Pause an early job before publish/apply and start commissioning. The completed commit precedes the transition, or the stale job is rejected. Pausing an export during rotation must yield a coherent package or a retry. |
-| Reset and restore/apply overlap | Integrate with the existing reset fence. Reset closes admissions and marks reset pending, drains or cancels queued work to a defined deadline, then takes exclusive lifecycle access to establish the durable reset fence before key destruction. Final export publication and restore apply use a shared lifecycle commit lease. The first admitted final commit can complete before reset; after reset pending, no new commit is admitted. Long hashing and UI waits stay outside leases. Do not stop a TPM-owning worker in the middle of a reset without confirming its termination. | Reset races deny or cancel an in-flight job, or let a finished commit precede the reset boundary. No new or old-epoch result is published after the fence wins. |
-| Deadlocks or fallback | No broker IPC while holding the global CfgMgmt RBUS state mutex or config writer lock. Keep lock order lifecycle then generation. Never acquire these in reverse while holding the CfgMgmt writer lock. Commit/apply hold the lifecycle lease only around the bounded decision and transaction, and never wait on TPM from there. Set a measured end-to-end timeout separate from Web polling, with job status through a bounded API. | Fault-injected host tests show bounded lock wait, no lock cycle and no stale success after timeout. Confirm existing keepalive and renewal activity does not regress on DUT. |
-
-The resource-manager limit is unchanged. Add observations for active workers, wait duration, transient failures, live resources before/after and protected job outcomes. A repeatable commissioned DUT stress check must measure admission and session cleanup while the normal signers work. Measure the transport actually selected by this backend and existing consumers. If the new worker affects existing service SLOs, keep the feature gated and compare a lower backup admission budget or a common scheduler for the affected clients. Account for direct TPM consumers separately. Also verify that a privileged zone cannot reach the backup socket or its state under release SELinux and namespace policy.
-
-## Phase, rotation and recovery policy
-
-| Runtime stage | Authoritative readiness | Backup and restore policy |
-| --- | --- | --- |
-| Bootstrap | Active KMS selector is bootstrap, with no factory provisioning or commissioning completion and a valid early lifecycle record. | Same-device `EARLY_INTEGRITY` only. Non-sensitive configuration, HMAC-SHA-256, no signature or backup TPM access. |
-| Provisioned | Factory workflow validated the IDevID and SSH trust and committed `.provisioned`. The TPM selector remains bootstrap until commissioned handoff. | Same early profile and key. No signature or backup TPM access. Factory IDevID and SSH trust keep their existing purposes. |
-| Commissioning transition | The durable lifecycle latch has closed the early path. The current commissioned marker, active commissioned selector and complete backup signer, local HMAC and trust readiness are still converging. | Backup and restore report temporarily unavailable. No unsigned fallback if setup or boot recovery fails. |
-| Commissioned | Durable gate is set, the authoritative commissioned marker and selector agree, and the local HMAC key and backup trust registry are initialized. Export requires a usable KMS signer. | Same-device `COMMISSIONED_SIGNED` only. Work offline using local material. Reject unsigned and early packages before apply. Restore performs both checks in software. |
-
-Use the existing factory `.provisioned` acceptance and KMS phase selector, together with the commissioning marker. Provisioned is a product lifecycle state, not a third PKCS#11 store. The source publishes `.commissioned` separately from the KMS selector, and the composite `.first-certs-ready` marker arms certificate issuance. Neither marker alone proves backup signer readiness. Read validated host-owned state at admission and commit. Inconsistent, missing or invalid state fails closed.
-
-Before the commissioning owner publishes the commissioned marker or enables the commissioned selector, it must take the shared lifecycle protocol's **exclusive** transition lease, close early admissions, persist an integrity-protected commissioned-only policy latch and advance the backup epoch. The latch is set before releasing the lease, so an early commit finishes before it wins or is rejected after it wins. Existing reset, issuer, and phase publication steps retain their owners. After a crash, resume the signed-only transition. Marker loss, network loss or unready keys cannot reopen the early profile. Retire the early integrity key after cutover. The release must document a durable, rollback-resistant policy record and a boot/update policy that prevents a fallback image from ignoring it. A missing or corrupt record on an already initialized device is an error, never an initialization trigger. Existing KMS markers alone do not provide this protection. Validate both prerequisites before enabling the design. A genuinely new factory lifecycle after an explicitly authorized destructive reinitialization requires fresh early state and key material.
-
-| Recovery case | Expected behavior |
+| 時點 | 操作與驗收條件 |
 | --- | --- |
-| Normal backup key rotation | Atomically publish the signing generation and retain eligible retired public keys for verification only. Retain any retired HMAC keys in verify-only use for the approved retention window. Revocation takes precedence. |
-| Ordinary factory reset | Follow the approved retention policy for the commissioned-only latch, local public verifier and HMAC keys. Remove on-device backup files and staging where specified. If recovery state does not survive the reset, report restore unavailable. An offline recovery release must restore an external signed archive using the retained material. |
-| TPM clear, loss of recovery material or retirement | TPM clear removes the signing key. An existing archive remains verifiable in software only if the approved lifecycle retains its trust and HMAC material. Full reinitialization that erases this state makes old backups unusable in the normal restore path. |
-| Legacy or cross-device migration | v1, legacy tar archives and batch restore are outside both v2 profiles. Use an explicitly approved migration, or create a fresh commissioned backup from verified live configuration. Cross-device recovery requires a separate design. |
-| Older valid settings | An administrator may select an older archive of an allowed profile, within supported schema and key retention. Restored settings cannot change trusted phase, keys, update trust, credential policy or the system baseline. |
+| 切換前準備 | 授權管理者選擇一份備份。CfgMgmt 沿用早期還原的格式、來源階段、裝置、金鑰世代及 HMAC 驗證，並依非機敏 schema 解析。只將通過驗證的設定資料寫入私有暫存，不套用原內容。每台裝置只接受一筆待遷移工作。 |
+| 建立並鎖定遷移紀錄 | CfgMgmt 將規範化的資料持久保存於受保護區域，並在具防回滾的生命週期紀錄中綁定遷移 ID、來源備份 ID、裝置、來源世代、資料摘要及操作者。切換的排他租約把紀錄指定給下一個確切的 Commissioned 生命週期。先寫入並同步資料，再原子發布含資料摘要的紀錄作為提交點。只有完整、匹配且已登錄的資料能跨越切換。遷移區與還原目標分離，也不含早期 HMAC 金鑰。 |
+| 切換後完成 | Commissioned 就緒後，由管理者確認完成遷移。CfgMgmt 僅讀取已綁定紀錄與相同摘要的暫存資料，依目前 schema 及非機敏允許清單重新驗證。先在紀錄配置唯一的新備份 ID，再用本機 Commissioned HMAC 金鑰及專用 TPM 金鑰建立新套件。最終發布前再檢查目標生命週期與有效簽章世代。舊檔本身不會加簽，也不會讓系統變更組態。 |
+| 重啟、失敗與清理 | 待遷移紀錄須能跨越正常切換與重啟。在 TPM 忙碌或簽署未完成時保留合法的待處理紀錄，讓管理者以原遷移 ID 重試。以同一輸出 ID 原子發布且禁止覆寫。若發布後重啟，先用正式還原的格式與驗證規則核對既有輸出及其資料摘要，再完成紀錄。完成後只允許查詢原結果，不再簽署。完成、取消或 reset 後清除暫存。遭竄改或目標生命週期不符的紀錄均拒絕。 |
 
-Runtime backup trust and key metadata belong in protected, owner-controlled state outside `/var/persist` and the restore tree. Distinguish genuine authorized initialization from missing or corrupted recovery state. Keep the existing bootstrap and commissioned TPM stores separate.
+稽核紀錄帶出遷移 ID、來源及新備份 ID、操作者與結果。不得記錄 HMAC 金鑰或內容。新備份可供下載，需恢復設定時由管理者另行發起一般還原。只有正常切換保留已核准的遷移紀錄；重置及重新佈建不能沿用上一個生命週期的待辦。
 
-## Delivery and acceptance gates
+## TPM 競爭、重置與金鑰輪替
 
-1. **KMS owner** — Add the backup key policy, lifecycle leases, dedicated service and scoped socket. Validate the actual tpm2-pkcs11 signature representation, resource-manager transport and device identity source on commissioned hardware. Confirm root/zone separation and the required SELinux permissions. Use dedicated service identity and declared recipe/systemd dependencies.
-2. **CfgMgmt owner** — Update source HAL and agent together. Add strict-format serialization and verification, job-scoped staging and transaction commit. Add explicit role authorization to Web/CLI/RBUS boundaries. Gate the production agent and its prebuilt variant on the same acceptance evidence. This proposal does not change ID58 Apply Status.
-3. **Host tests** — Add `tests/host/T<N>_cfgmgmt_signed_backup_test.py` or equivalent under project convention. Cover deterministic encoding, HMAC and signature validation, approved early export/restore, sensitive/unknown input denial during early stages, commissioned denial of every unsigned profile before apply, legacy format denial, transition and reset races, stale generation, duplicate job, signer timeout, cleanup and recovery with disposable test keys and data.
-4. **DUT acceptance** — Add `tests/dut/cfgmgmt-signed-backup/` with a README linked to this proposal. After implementation approval, run via the project DUT workflow on designated targets with non-production configurations. Verify bootstrap and provisioned positives with zero backup TPM calls, HMAC rejection and sensitive-data denial. Verify cutover and reboot cannot admit early archives, commissioned offline signing, software-only restore and ordinary-reset recovery under approved policy. Inspect the generated payload with non-production fixtures to demonstrate secret exclusions. Verify denied restore causes zero configuration changes, overlap with active signers, resource cleanup, enforcing AVCs and normal service readiness. Destructive TPM reset, if separately approved, uses a disposable device/identity. Record the exact image, runtime scope and results before a release build.
+| 情境 | 設計要求 |
+| --- | --- |
+| 備份、還原或遷移同時請求 | 全裝置共用 CfgMgmt 工作管制。依工作 ID 回傳結果。代理最多同時執行一項備份簽章，額外請求回報忙碌。計算摘要與等待 Web 狀態在鎖外進行。 |
+| 資源壓力或逾時 | 關閉每次完成的 PKCS#11 session。僅針對明確暫時性錯誤重試，初始驗收目標為單次 3 秒、8 秒期限內最多重試一次。逾時回收該工作及其資源；清理未確認時拒絕新簽章。維持其他 TPM 消費者及資源管理器狀態。 |
+| 切換、輪替與提交競爭 | 工作固定生命週期及信任世代。簽章重試、最終發布及還原提交均重新檢查。切換與輪替持排他租約。提交持共享租約，且在提交鎖內不做 TPM 或 broker 呼叫。工作狀態互斥鎖與 TPM 等待分開。 |
+| 正常金鑰輪替 | 原子發布新簽章世代。舊簽章私鑰退出使用，仍在保留期間且未撤銷的公鑰只允許驗章。歷史 HMAC 金鑰也僅供驗證符合保留政策的套件。 |
+| 普通出廠重置 | 依核准政策持久保留只允許簽章狀態及必要的公鑰、HMAC，清除暫存和待遷移工作。已承諾的離線恢復能力必須驗收外部留存的同機簽章備份。 |
+| TPM clear 或完整重新佈建 | TPM clear 會使原簽章私鑰失效。原簽章檔是否可驗證，取決於核准政策是否仍保留原驗章公鑰及 HMAC。完整重初始化清除或撤銷該信任後，舊檔不再可供一般還原。 |
+| 舊 v1、tar 或其他裝置 | 本設計只接受同機 v2。批次及跨裝置移轉，以及舊 v1 或 tar 格式的處置，需另行定義與驗收。 |
 
-**Side Effects & Caveats** — The approved early profile is usable only before cutover and only on the originating device. Take a fresh signed backup after commissioning. Older firmware does not read v2 archives. Commissioned recovery depends on preserving the approved public verifier and HMAC state through reset. Only commissioned export adds TPM work. The unencrypted format makes the non-confidential allowlist a release prerequisite. Web's short synchronous poll and shared result fields require a job-scoped status flow. The DUT snapshot was bootstrap and Permissive. Provisioned and commissioned behavior, SELinux enforcing, reset retention and cross-device recovery remain acceptance or review items.
+備份代理沿用目前 88 個連線名額。這是資源管理器的連線上限。發行驗收另須量測有 MQTT、LDAPS、SIEM、CWMP 及 KMS 輪替同時運作時的簽章延遲、回收與服務連續性。若單一備份工作仍影響其他服務，再調整限額或評估影響範圍內的共用排程。執行期金鑰、信任及遷移紀錄存於擁有元件保護的區域，位於 `/var/persist` 與還原目標以外。
+
+## 交付與驗收
+
+1. **KMS 擁有端**　新增用途限定的簽章代理與金鑰世代管理，驗證 provider、`tpm2-abrmd`、信任發布、SELinux enforcing 與區域隔離。宣告套件依賴及服務順序。
+2. **CfgMgmt 擁有端**　同步更新 agent／HAL 與對外入口，包含 v2 編碼、資料允許清單、依工作保存狀態、遷移預先驗證與一次發布，以及既有還原交易邊界。量產 source 與 prebuilt 套件使用相同驗收。
+3. **主機測試**　以測試金鑰與非機敏資料核對三階段授權矩陣。測試鏈路包括早期驗證成功、錯裝置／HMAC 錯誤／機敏欄位拒絕、切換前取消、切換後未預登錄檔案拒絕、暫存或紀錄不符、簽章失敗重試、切換及發布各點的中斷恢復、同一遷移 ID 重送及正常重置清理。驗證早期工作和一般還原不觸發 TPM。
+4. **DUT 驗收**　實作用核准測試組態驗證早期 HMAC、切換後遷移新檔以及用新檔還原。觀察遷移全程不變更套用中的組態，並證明原舊檔在切換後遭拒絕。另驗證 Commissioned 離線、併發、簽章金鑰輪替、普通出廠重置及 SELinux enforcing。以 `tests/dut/cfgmgmt-signed-backup/` 保存程序與結果，再進入發行建置。
+
+**影響與限制**　未預先驗證的早期備份無法在 Commissioned 後遷移。操作介面須在切換前讓管理者看見待遷移狀態。v2 套件只能由支援該格式的韌體處理。尚待產品確認一般重置的驗證材料保留範圍，並在 DUT 驗收三個階段及跨階段流程。這次交付為設計文件。
