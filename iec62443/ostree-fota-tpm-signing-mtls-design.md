@@ -51,7 +51,20 @@ flowchart LR
 
 `trust_bundle_url.early` 和 `trust_bundle_url.commissioned` 由 Yocto 隨映像提供預設值，供 FOTA 預檢依階段讀取。OTA 伺服器在各階段入口提供唯讀的 `GET /trust/<product>/<channel>/current.json`。同一產品與頻道可在兩個入口發布相同的已簽署公鑰包。Configuration Server 也可託管該路徑，此時須提供對應階段的 TLS 存取政策。FOTA 與 OSTree 的對應欄位見下方「DUT 設定範例」。
 
-**選用的遠端設定。** 這裡的 Configuration Server 是由裝置管理員操作的授權設定服務。只有需要在執行期調整公鑰包 URL 的部署才新增這項下發機制。`fota_config.json` 同時包含 root worker 的 `modules`、`exec` 和 `args`，由 Yocto 套件管理。遠端設定介面只接受兩個具名的 URL 欄位，建議寫入專用目錄下的 `/var/lib/fota/ota-endpoints/urls.json`。專用接收程序驗證設定來源的授權、欄位格式和各階段允許的 HTTPS scheme、主機及連接埠後，才原子保存。允許清單與 TLS 信任由獨立的受保護部署設定管理。設定錯誤時保留上一份已核准資料。FOTA 讀取有效覆寫，缺少覆寫時採用套件預設值。每筆 FOTA 工作可透過既有的 `ostree_url` 參數指定授權範圍內的映像 URL。`meta-wnc/recipes-fota/wnc-fota/files/fota_workers.py` · `meta-wnc/recipes-fota/wnc-fota/files/wnc-fota-workers.service`
+**選用的遠端設定。** 這裡的 Configuration Server 是由裝置管理員操作的授權設定服務。只有需要在執行期調整公鑰包 URL 的部署才新增這項下發機制。`fota_config.json` 同時包含 root worker 的 `modules`、`exec` 和 `args`，由 Yocto 套件管理。選用的設定介面只接受兩個具名的公鑰包 URL 欄位，建議寫入專用目錄下的 `/var/lib/fota/ota-endpoints/urls.json`。FOTA 讀取有效覆寫，缺少覆寫時採用套件預設值。`meta-wnc/recipes-fota/wnc-fota/files/fota_workers.py` · `meta-wnc/recipes-fota/wnc-fota/files/wnc-fota-workers.service`
+
+### ACS 失陷時的權限邊界
+
+安全設計假設 ACS 可能失陷，且仍能送出通過身分驗證的更新指令。DUT 將工作觸發、端點設定及簽章信任交給不同授權。
+
+| 輸入或權限 | DUT 授權規則 |
+| --- | --- |
+| ACS／USP 的 FOTA 工作 | 接收更新請求。沿用 `ostree_url` 供既有入口相容檢查。若指令帶 URL，正規化後須符合該階段受管的 release 來源及路徑範圍。FOTA 用本機核准設定解析實際的 release base 和 repository。未核准的 URL 在任何 DNS 查詢、連線或檔案下載前拒絕。 |
+| 公鑰包及映像的實際端點 | DUT 根據本機受保護的裝置階段、產品及頻道設定選擇。ACS 工作介面只授權觸發更新，無權寫入 `trust_bundle_url`、repository 設定、允許清單、TLS CA 或 OpenPGP 信任資料。 |
+| 選用的公鑰包 URL 覆寫 | 由獨立於 ACS 的設定管理授權簽署。DUT 預裝對應的驗證信任，專用接收程序驗證設定用途、適用裝置或產品／頻道、遞增的設定世代、欄位及各階段核准的 HTTPS scheme、主機與連接埠，再原子提交。ACS 帳號和憑證只具備工作觸發權限。允許清單及信任根由受保護的佈建或維護流程管理。無效覆寫保留上一份核准資料。 |
+| 公鑰與映像啟用 | 公鑰包須經獨立信任管理根驗簽。映像須有目前授權的 OpenPGP 簽章，並符合該頻道的目標 checksum、版本與部署政策。 |
+
+所有入口在使用 `ostree_url` 做可達性探測、解析 release 或建立 mTLS 之前套用上述檢查。工作參數經結構化介面或獨立 argv 參數傳遞，與 shell 指令分開。依該階段固定 HTTPS 來源及允許路徑，拒絕 redirect 和未核准的代理或 mirror。ACS 失陷仍可能觸發核准頻道的更新或重複送出請求。既有工作准入和版本政策須在部署前繼續生效。`meta-wnc/recipes-fota/wnc-fota/files/fota_manager.py` · `meta-wnc/recipes-fota/wnc-fota/files/tr369-firmware.py`
 
 **發布格式。** `current.json` 是單一 JSON 物件，包含 `manifest_b64`、`signature_b64` 和 `keyring_b64`。信任管理端對 manifest 的原始 UTF-8 bytes 產生獨立簽章，manifest 內的 SHA-256 綁定解碼後的公鑰環。Manifest 的任何內容變更，包括延長有效期，都須推進 `trust_epoch`。伺服器先備妥完整檔案，再原子替換 `current.json`，並設定 `Cache-Control: no-store`。伺服器只須提供公開金鑰、manifest 與簽章。簽章私鑰及設定寫入權限由各自的管理端保管。
 
@@ -80,6 +93,7 @@ FOTA 記錄本次採用連線公鑰包或離線快取及世代。恢復連線時
 
 | 風險 | 控制與限制 |
 | --- | --- |
+| ACS 失陷後同時送出公鑰包及映像 URL | 工作介面只接收授權範圍內的更新請求。DUT 依本機受管端點發出請求，拒絕 ACS 送出的信任覆寫和超出核准來源的映像 URL。 |
 | OTA 或 Configuration Server 被入侵，回傳攻擊者提供的公鑰 | DUT 只接受由預裝管理根簽署、內容雜湊相符且適用於該產品和頻道的公鑰包。伺服器可控制是否回應，公鑰啟用權由管理根的簽章決定。 |
 | 重送先前合法的 manifest | 持久化世代阻擋回到裝置已淘汰的版本。簽署的有效期限制裝置尚未見到新世代時的重送窗口。伺服器可能在舊 manifest 仍有效期間隱瞞較新版本，撤銷覆蓋率須以實際裝置更新確認。 |
 | 將裝置認證導到其他主機 | 裝置對每個階段限制可用的 HTTPS 來源，驗證 CA 和 hostname，並拒絕 redirect。Commissioned 的 TPM 私鑰由本機 broker 使用。 |
@@ -143,7 +157,7 @@ gpg-verify-summary=true
 
 1. KMS 在 `/etc/.tpm2_pkcs11-commissioned` 內建立 FOTA 專用 P-256 金鑰，透過限定的 Vault PKI 角色簽發 `clientAuth` 憑證，以核准的 SAN 綁定裝置身分。發行伺服器在 TLS 握手要求並驗證客戶端憑證、有效期及撤銷政策，再依裝置及發行頻道授權 repository 讀取。DUT 驗證設定的 CA 及 hostname。只在 `.commissioned`、commissioned selector、已發布身分與 broker 就緒以及 reset fence 狀態一致時啟用 remote。
 2. 憑證、私鑰 URI、信任組合以同一不可變世代發布。URI 和環境只含金鑰參照，PIN 由 KMS 專用 broker 保管。初步互通測試使用現有 `ENG` 分支。量產候選在 `meta-wnc` 的 OSTree bbappend 新增明確的 `tls-client-key-type=PROV` 支援，在該模式下走 libcurl provider 路徑，保留現有檔案金鑰及 engine 選擇。服務專用 OpenSSL 設定只載入本機 p11-kit 遠端模組，將簽章請求交給專用 broker。
-3. FOTA 依受保護設定原子產生兩個 remote，取代現有 `curl -k` 探測和 permissive remote 產生方式。下載工作按持久化生命週期選擇 `ota-early` 或 `ota`，待部署的 origin 指向該階段核准的 remote 和 ref。manifest 查詢、`summary`、commit metadata、objects 與 delta 請求都使用所選來源及其 TLS 設定。FOTA fetcher 拒絕 redirect、未核准的 content URL／mirror／代理和跨來源使用憑證。來源、階段必需的憑證、金鑰參照及驗證設定缺失就回報下載失敗。ACS／USP 提供的 URL 須符合該階段的來源政策。
+3. FOTA 依受保護設定原子產生兩個 remote，取代現有 `curl -k` 探測和 permissive remote 產生方式。下載工作按持久化生命週期選擇 `ota-early` 或 `ota`，待部署的 origin 指向該階段核准的 remote 和 ref。manifest 查詢、`summary`、commit metadata、objects 與 delta 請求都使用本機選定的來源及其 TLS 設定。FOTA fetcher 拒絕 redirect、未核准的 content URL／mirror／代理和跨來源使用憑證。來源、階段必需的憑證、金鑰參照及驗證設定缺失就回報下載失敗。
 4. 以已驗證 release 的確切 commit checksum 預檢、下載和部署，避免預檢後再次讀取可變動的最新 ref。若以外層 manifest 決定目標或路徑，須確認其來源、驗證 release 授權，並與已驗證 summary 的目標對應；沿用 TR-369 固定 checksum 的做法。下載完成後由部署程序確認核准 checksum 和現行信任政策，才更新部署。
 
 ## 各階段的 FOTA 執行流程
@@ -199,7 +213,7 @@ flowchart TD
 1. DUT 信任實作由 `wnc-ostree-keys` 提供量產公鑰與信任管理根，FOTA 提供核准公鑰環更新和讀取機制。用隔離 repository 與合成公鑰驗證 commit／summary、雙指紋過渡、可信／未知 signer、缺少簽章及竄改內容。只安裝工程公鑰的裝置須經核准的信任佈建才可使用量產 remote。
 2. 伺服器端配置靜態公鑰包發布和各階段 TLS 入口。只有需要動態覆寫 URL 的部署才實作 Configuration Server 下發。DUT 接入涉及由 `wnc-fota` 安裝的預設值、`qca9075_init_origin.sh`、`qca9075_precheck.sh`、`qca9075_download.sh`、`tr369-firmware.py`，以及 `meta-wnc/recipes-extended/ostree/ostree_2026.1.bbappend`、KMS 身分／reset 單元與 SELinux policy。各擁有 recipe 安裝各自檔案並宣告套件依賴。
 3. 在隔離測試 remote 上，以 Enforcing 模式驗收兩個入口同時可服務各自的 DUT 階段，並用伺服器記錄核對早期請求採 server-only HTTPS、Commissioned 公鑰包與映像請求均使用 TPM mTLS 身分。驗證切換前後和途中重開機、缺少或撤銷的裝置憑證、mTLS 失敗時拒用早期入口、允許頻道、錯 CA／hostname、redirect、錯簽章、有／無靜態 delta 的完整下載，以及在下載或部署前換鑰。信任測試涵蓋 A-only、A+B、B-only、撤銷、斷電恢復、舊或過期 manifest、同世代不同內容、錯誤公鑰環雜湊及未授權的設定來源。離線測試涵蓋逾時／`503` 時續用有效快取，TLS 錯誤／`401`／`403`／`404`／簽章失敗時拒絕續用，重啟後時窗不延長，以及逾期、撤銷及時間回撥時拒絕。另驗證同世代完整工作可本機續行，缺件、跨階段或 reset 後返回同名階段的舊工作皆被拒絕。檢查 domain、runtime 標籤、AVC 和 audit lost 增量。實作後將腳本和結果放入 `tests/dut/ostree-fota-mtls/`，與提案互連，再進入 BitBake。代表性部署另以核准的測試映像驗收。`tests/dut/ostree-gpg-trust/README.md`
-4. 在 QCA 和 TR-369 入口測試缺少有效設定或信任時，預檢會拒絕而且沒有後續 pull 或部署。若啟用遠端覆寫，測試更新來源未獲授權、未知欄位如 `modules`／`exec`／`args` 和超出允許清單的 HTTPS 來源均遭拒絕，並確認有效資料只能由設定接收域寫入。
+4. 在 QCA 和 TR-369 入口測試缺少有效設定或信任時，預檢會拒絕而且沒有後續 pull 或部署。模擬經合法 ACS 身分送出工作，但同時夾帶其他來源的 `ostree_url` 和 `trust_bundle_url`。核對 DUT 拒絕並且未發生未授權的 DNS、連線、TPM mTLS 簽章或信任狀態變更。測試已核准的 URL 仍可啟動工作。若啟用遠端覆寫，再驗證 ACS 帳號、錯誤簽章、舊設定世代、未知欄位如 `modules`／`exec`／`args`，以及超出允許清單的 HTTPS 來源均遭拒絕，並確認有效資料只能由設定接收域寫入。
 
 主機用 GnuPG 2.4.4、合成 RSA 主鑰和兩把子鑰驗證 6 個公鑰環案例。A-only 只接受 A，重疊公鑰環接受 A、B，B-only 只接受 B。所有成功案例回報同一主鑰指紋和對應的簽章子鑰指紋。OSTree 雙簽章、信任更新及撤銷後的部署拒絕留待目標測試。
 
