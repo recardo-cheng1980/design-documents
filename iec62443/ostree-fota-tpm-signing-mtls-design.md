@@ -42,28 +42,34 @@ flowchart LR
 | 預先部署 B | 發布由獨立信任管理根簽署的世代 13 公鑰組合，並以 A、B 各簽一次同一 commit 和 summary。驗證只有 A 與只有 B 的測試公鑰環都可拉取該發行。 | 通過檢查後原子選用世代 13，含 A、B。尚未更新公鑰環的裝置可繼續驗 A。 |
 | 結束過渡 | 在約定的裝置覆蓋率與離線支援期限達成後，停止用 A 簽新發行，發布只允許 B 的世代 14。 | 世代 14 的 FOTA 公鑰環只接受 B。 |
 
-1. **授權公鑰更新。** DUT 預先配置獨立的信任管理根公鑰。該根簽署的 manifest 綁定產品、頻道、遞增的 `trust_epoch`、核准與撤銷的完整指紋、OpenPGP 公鑰環的雜湊，以及核准的有效期間。DUT 獨立驗證 manifest 簽章、世代、資料雜湊、子鑰綁定、用途及有效期，匯入內容限公開金鑰。已上線裝置須先透過既有受信任的發行或受控維護路徑取得此機制及初始信任根。
-2. **實際更新 `gpgkeypath`。** DUT 信任更新程序先將公鑰環與 manifest 寫入 `/var/lib/fota/trust/versions/<epoch>/`，同步檔案及目錄後，原子切換 `/var/lib/fota/trust/active`。該指標與選定 manifest 的世代是同一個持久化提交。FOTA 每筆工作把 `gpgkeypath` 指到選定世代的唯讀公鑰環。由 OSTree 驗章結果分別核對 commit、summary 的實際簽章子鑰及主鑰指紋。部署前在短提交租約內確認核准世代及 signer 仍有效。世代有變時對同一 checksum 以新政策重驗，或退出重試。遺失或舊版 manifest 不得降低世代。需要抵抗持久狀態被離線回滾時，實作前另驗證受保護的單調狀態機制及其斷電恢復。[commit 與 summary 驗章 API](https://github.com/ostreedev/ostree/blob/v2026.1/src/libostree/ostree-repo.h#L1265)
+1. **授權公鑰更新。** DUT 預先配置獨立的信任管理根公鑰。該根簽署的 manifest 綁定產品、頻道、遞增的 `trust_epoch`、核准與撤銷的完整指紋、OpenPGP 公鑰環的雜湊、有效期間及核准的離線時窗。DUT 獨立驗證 manifest 簽章、世代、資料雜湊、子鑰綁定、用途及有效期，匯入內容限公開金鑰。已上線裝置須先透過既有受信任的發行或受控維護路徑取得此機制及初始信任根。
+2. **實際更新 `gpgkeypath`。** DUT 信任更新程序先將公鑰環、manifest 及簽章寫入 `/var/lib/fota/trust/versions/<epoch>/`，同步檔案及目錄後，原子切換 `/var/lib/fota/trust/active`。該指標與選定 manifest 的世代是同一個持久化提交。FOTA 每筆工作把 `gpgkeypath` 指到選定世代的唯讀公鑰環。由 OSTree 驗章結果分別核對 commit、summary 的實際簽章子鑰及主鑰指紋。部署前在短提交租約內確認核准世代及 signer 仍有效。世代有變時對同一 checksum 以新政策重驗，或退出重試。遺失或舊版 manifest 不得降低世代。需要抵抗持久狀態被離線回滾時，實作前另驗證受保護的單調狀態機制及其斷電恢復。[commit 與 summary 驗章 API](https://github.com/ostreedev/ostree/blob/v2026.1/src/libostree/ostree-repo.h#L1265)
 3. **處理失陷與停機裝置。** A 確認失陷時跳過例行重疊期，立即發布獨立管理根簽署的撤銷政策。DUT 移除 A 的驗章授權，取消尚未提交且只由 A 授權的下載。只持有 A 的離線裝置重連後先取得最新核准公鑰環，再驗證新發行。無法取得信任更新的裝置走受控維護復原。[OpenPGP 子鑰撤銷](https://www.rfc-editor.org/rfc/rfc9580.html#section-5.2.1.12)
 
 ## 公鑰包 endpoint 與 FOTA 預檢
 
-Configuration Server 經既有的授權設定流程下發各階段的 `trust_bundle_url`，DUT 把它存入受保護的 FOTA 設定。預設由 OTA 伺服器在各階段入口提供唯讀的 `GET /trust/<product>/<channel>/current.json`。同一產品與頻道可在兩個入口發布相同的已簽署公鑰包。Configuration Server 也可託管該路徑，此時須提供對應階段的 TLS 存取政策。以下是 FOTA 設定範例，部署時由受信任的設定來源填入實際位址。OSTree remote 的 `url` 指向其 repository。
-
-```json
-{
-  "trust_bundle_url": {
-    "early": "https://ota-early.example.com/trust/iq-9075-evk/stable/current.json",
-    "commissioned": "https://ota.example.com/trust/iq-9075-evk/stable/current.json"
-  }
-}
-```
+Configuration Server 經既有的授權設定流程下發各階段的 `trust_bundle_url`，DUT 把它存入受保護的 FOTA 設定。預設由 OTA 伺服器在各階段入口提供唯讀的 `GET /trust/<product>/<channel>/current.json`。同一產品與頻道可在兩個入口發布相同的已簽署公鑰包。Configuration Server 也可託管該路徑，此時須提供對應階段的 TLS 存取政策。FOTA 與 OSTree 的對應欄位見下方「DUT 設定範例」。
 
 **發布格式。** `current.json` 是單一 JSON 物件，包含 `manifest_b64`、`signature_b64` 和 `keyring_b64`。信任管理端對 manifest 的原始 UTF-8 bytes 產生獨立簽章，manifest 內的 SHA-256 綁定解碼後的公鑰環。Manifest 的任何內容變更，包括延長有效期，都須推進 `trust_epoch`。伺服器先備妥完整檔案，再原子替換 `current.json`，並設定 `Cache-Control: no-store`。伺服器只須提供公開金鑰、manifest 與簽章。簽章私鑰及設定寫入權限由各自的管理端保管。
 
 1. **選定來源。** 每次 FOTA 啟動時，DUT 依持久化階段選定 endpoint 及 TLS 設定。Bootstrap／Provisioned 驗證伺服器 CA 和主機名稱，Commissioned 加上同一下載工作使用的 TPM mTLS 身分世代。DUT 只向該階段預先核准的 HTTPS 來源發送請求，拒絕 redirect、未授權的來源與逾時或過大的回應。
 2. **驗證公鑰包。** Host FOTA 信任更新程序先以映像預裝的獨立信任管理根驗簽，再核對 manifest 的格式、產品、頻道、世代、有效期間、核准指紋及公鑰環雜湊。Manifest 簽章以解碼後的原始 bytes 為準。有效期使用可信的 DUT 時間檢查。同世代且 manifest 與公鑰環內容相同時沿用現行版本。同世代內容不同或世代較舊時拒絕更新。
-3. **啟用後才拉取映像。** 新世代驗證通過後，更新程序持排他提交租約，重查有效世代，再原子啟用並將確切世代的 `gpgkeypath` 回傳 FOTA。`qca9075_precheck.sh` 的首次 OSTree pull 與 TR-369 的 release 預檢共用此流程。下載中途重啟或進入部署提交時，再檢查階段及信任世代是否仍適用。取檔失敗、伺服器或 manifest 驗證失敗、有效期不符或世代不合時，該次 FOTA 停止，磁碟上保留上次核准的公鑰環。若透過 `kms-mqtt-trigger` 即時通知，也執行同一套取檔與驗證流程。`meta-wnc/recipes-fota/wnc-fota/files/qca9075_precheck.sh` · `meta-wnc/recipes-fota/wnc-fota/files/tr369-firmware.py`
+3. **啟用後才拉取映像。** 新世代驗證通過後，更新程序持排他提交租約，重查有效世代，再原子啟用並將確切世代的 `gpgkeypath` 回傳 FOTA。`qca9075_precheck.sh` 的首次 OSTree pull 與 TR-369 的 release 預檢共用此流程。若取檔暫時中斷，依下節檢查是否可用已核准的離線公鑰包。驗證失敗時保留上次核准的公鑰環供後續工作使用。若透過 `kms-mqtt-trigger` 即時通知，也執行同一套取檔與驗證流程。`meta-wnc/recipes-fota/wnc-fota/files/qca9075_precheck.sh` · `meta-wnc/recipes-fota/wnc-fota/files/tr369-firmware.py`
+
+### 離線與公鑰包端點暫時不可用
+
+| 情況 | FOTA 行為 |
+| --- | --- |
+| 公鑰包端點的 DNS 或連線逾時、網路不可達，或通過 TLS 驗證的伺服器回傳 `502`、`503`、`504` | 若離線政策已核准且映像 repository 仍可使用，FOTA 可用當前有效的快取公鑰環繼續。映像請求仍使用本階段的 HTTPS 或 mTLS，並完成 OSTree 驗章。 |
+| DUT 完全離線，曾在同一階段及同一生命週期世代獲准並完整下載映像 | 採用下方本機續行步驟。缺少必要資料時等待恢復連線。 |
+| 其他取檔錯誤 | 停止該次更新，保留現有核准的公鑰環。包含 TLS／mTLS 驗證失敗、`401`、`403`、`404`、未核准的來源或 redirect、格式錯誤或超出大小限制、manifest 驗證失敗、世代倒退和同世代內容不符。 |
+| 快取或工廠預裝公鑰包缺失、超過期限、簽署者已撤銷，或無法確認可信時間 | 暫停 FOTA，等待重新取得有效公鑰包，或由受控維護入口交付管理根簽署的完整公鑰包並執行相同驗證。 |
+
+允許離線時，只使用已啟用世代的完整公鑰包。DUT 重新核對 manifest 簽章、產品和頻道、有效世代、雜湊及撤銷政策。可使用期限取 manifest 的 `expires_at` 和「該世代最後一次成功從已驗證伺服器取得並驗證公鑰包的時間，加上簽署的 `offline_max_age_seconds`」之中較早者。信任更新程序按世代持久化這個時間。工廠預裝或受控維護匯入的公鑰包在該世代尚無連線驗證紀錄時，以簽署的 `issued_at` 為起算點。讀取快取及重新匯入皆無法延長原有時窗。缺少離線許可或核准時窗為零時須連線更新。產品信任政策負責設定時窗長度。
+
+**本機續行。** FOTA 只有在先前已完成授權和下載的工作，才可走本機驗章。完成線上下載時，由 FOTA 私下持久保存工作階段和生命週期世代、產品、頻道、核准來源和 TLS 模式、Commissioned 身分世代、目標 checksum，以及已驗證的 `summary`／`summary.sig`。重啟或續行時確認時間可信，以當前有效公鑰環重新驗證留存的 summary、相同 commit 及完整的本機物件。部署租約內再核對時間、階段、生命週期和信任世代，以及已知撤銷狀態。所有新網路請求仍須通過該階段的連線政策。若階段或生命週期世代已改變、進行 reset，或工作授權或簽署者已撤銷，停止續行。若另行納入實體媒體匯入，`pull-local` 須使用受管 remote，並啟用 commit 和 summary 的顯式簽章驗證。`docs/security-review/SR-02-57-2-authenticity-review-20261222.md`
+
+FOTA 記錄本次採用連線公鑰包或離線快取及世代。恢復連線時，下一次預檢先重新查詢最新公鑰包。離線裝置要等到恢復連線或受控維護才會收到新撤銷，離線時窗限制這段風險。
 
 ### Endpoint 的安全風險
 
@@ -72,7 +78,7 @@ Configuration Server 經既有的授權設定流程下發各階段的 `trust_bun
 | OTA 或 Configuration Server 被入侵，回傳攻擊者提供的公鑰 | DUT 只接受由預裝管理根簽署、內容雜湊相符且適用於該產品和頻道的公鑰包。伺服器可控制是否回應，公鑰啟用權由管理根的簽章決定。 |
 | 重送先前合法的 manifest | 持久化世代阻擋回到裝置已淘汰的版本。簽署的有效期限制裝置尚未見到新世代時的重送窗口。伺服器可能在舊 manifest 仍有效期間隱瞞較新版本，撤銷覆蓋率須以實際裝置更新確認。 |
 | 將裝置認證導到其他主機 | 裝置對每個階段限制可用的 HTTPS 來源，驗證 CA 和 hostname，並拒絕 redirect。Commissioned 的 TPM 私鑰由本機 broker 使用。 |
-| Endpoint 無法連線或提供不合理的回應 | 使用唯讀靜態檔案、逾時及大小限制。遇到故障保留上次核准的信任狀態，停止該次 FOTA。 |
+| Endpoint 無法連線或提供不合理的回應 | 使用唯讀靜態檔案、逾時及大小限制。只有明確的暫時性連線或服務錯誤可進入離線續用檢查。 |
 
 ## 分階段的 FOTA remote
 
@@ -84,7 +90,27 @@ OTA 服務同時提供兩個可獨立配置的 HTTPS authority。兩者均驗證
 | 切換中 | 暫停新工作 | Commissioning 擁有端在同一受保護的生命週期提交點鎖定 mTLS-only 政策。已進入最終部署提交的早期工作可先完成，其他早期工作在最終政策核對時退出，於新 remote 就緒後重試。 |
 | Commissioned | `ota` | mTLS 入口，伺服器強制要求裝置客戶端憑證。DUT 只有在階段、憑證和 broker 一致時下載；身分缺失、過期或驗證失敗時回報原因，拒用早期 remote。 |
 
-範例的兩個 authority、金鑰物件及世代路徑由受保護的 FOTA 設定填入。工作啟動時固定 remote、信任世代及已驗證的目標 commit。專用 mTLS 入口在 TLS 握手時即可拒絕缺少裝置憑證的客戶端，同時讓其他早期裝置繼續使用另一個入口。
+### DUT 設定範例
+
+每個階段在同一個 HTTPS 來源配置兩條路徑。FOTA 先取得 `/trust/…/current.json`，OSTree 再從 `/repo` 下載映像。
+
+| DUT 階段 | 第一步，FOTA 取公鑰包 | 第二步，OSTree 下載映像 |
+| --- | --- | --- |
+| Bootstrap／Provisioned | `trust_bundle_url.early` | `[remote "ota-early"]` 的 `url` |
+| Commissioned | `trust_bundle_url.commissioned` | `[remote "ota"]` 的 `url` |
+
+**`/etc/fota/fota_config.json`** 的頂層公鑰包欄位範例。Configuration Server 下發這兩個 URL，FOTA 預檢依裝置階段使用對應欄位。
+
+```json
+{
+  "trust_bundle_url": {
+    "early": "https://ota-early.example.com/trust/iq-9075-evk/stable/current.json",
+    "commissioned": "https://ota.example.com/trust/iq-9075-evk/stable/current.json"
+  }
+}
+```
+
+**`/etc/ostree/remotes.d/ota.conf`** 的映像下載設定範例。FOTA 驗證公鑰包後，把本次核准的本機公鑰環路徑填入 `gpgkeypath`。OSTree 用該公鑰環驗證從 `url` 下載的 summary 和 commit。
 
 ```ini
 [remote "ota-early"]
@@ -106,6 +132,8 @@ gpgkeypath=/var/lib/fota/trust/versions/13/wnc-ostree.gpg
 gpg-verify-summary=true
 ```
 
+範例的主機名稱、金鑰物件和世代路徑在部署時由受保護的 FOTA 設定與當前核准的狀態填入。工作固定使用選定的 remote、公鑰環世代和已驗證的 commit。Commissioned 工作也固定成對的 TLS 憑證和 TPM 金鑰參照。此 INI 使用現有 OSTree 2026.1 的 `ENG` 互通路徑，量產 provider 設定依下方候選實作接入。
+
 1. KMS 在 `/etc/.tpm2_pkcs11-commissioned` 內建立 FOTA 專用 P-256 金鑰，透過限定的 Vault PKI 角色簽發 `clientAuth` 憑證，以核准的 SAN 綁定裝置身分。發行伺服器在 TLS 握手要求並驗證客戶端憑證、有效期及撤銷政策，再依裝置及發行頻道授權 repository 讀取。DUT 驗證設定的 CA 及 hostname。只在 `.commissioned`、commissioned selector、已發布身分與 broker 就緒以及 reset fence 狀態一致時啟用 remote。
 2. 憑證、私鑰 URI、信任組合以同一不可變世代發布。URI 和環境只含金鑰參照，PIN 由 KMS 專用 broker 保管。初步互通測試使用現有 `ENG` 分支。量產候選在 `meta-wnc` 的 OSTree bbappend 新增明確的 `tls-client-key-type=PROV` 支援，在該模式下走 libcurl provider 路徑，保留現有檔案金鑰及 engine 選擇。服務專用 OpenSSL 設定只載入本機 p11-kit 遠端模組，將簽章請求交給專用 broker。
 3. FOTA 依受保護設定原子產生兩個 remote，取代現有 `curl -k` 探測和 permissive remote 產生方式。下載工作按持久化生命週期選擇 `ota-early` 或 `ota`，待部署的 origin 指向該階段核准的 remote 和 ref。manifest 查詢、`summary`、commit metadata、objects 與 delta 請求都使用所選來源及其 TLS 設定。FOTA fetcher 拒絕 redirect、未核准的 content URL／mirror／代理和跨來源使用憑證。來源、階段必需的憑證、金鑰參照及驗證設定缺失就回報下載失敗。ACS／USP 提供的 URL 須符合該階段的來源政策。
@@ -115,15 +143,18 @@ gpg-verify-summary=true
 
 ```mermaid
 flowchart TD
-    A[接收已授權的 FOTA 工作] --> S{核對持久化階段}
+    A[接收已授權的 FOTA 工作] --> S{核對持久化階段及工作狀態}
     S -->|Bootstrap 或 Provisioned| E[選 ota-early 並驗證伺服器憑證]
     S -->|Commissioned| C[選 ota 並確認 TPM mTLS 身分就緒]
     S -->|切換中或狀態不一致| X[暫停或拒絕工作]
-    E --> K[取得並驗證公鑰包]
+    S -->|離線且同生命週期世代已獲准並完整下載| L[本機重新驗證快取和映像]
+    E --> K[取得公鑰包或核對核准的離線快取]
     C --> K
     K -->|通過| V[驗證 summary 並固定目標 commit]
     V --> P[拉取指定 commit 並驗證簽章及物件]
     P --> D{部署前重查階段及信任}
+    L -->|驗證通過| D
+    L -->|快取失效或物件不完整| X
     D -->|通過| B[準備部署並於重啟後檢查 booted commit]
     K -->|失敗| X
     V -->|驗章失敗或目標不符| X
@@ -140,7 +171,7 @@ flowchart TD
 
 ### Commissioned 的 TPM mTLS
 
-1. FOTA 核對 `.commissioned`、commissioned selector、mTLS-only 政策及 KMS 的 FOTA 身分。選 `ota`，固定客戶端憑證和 TPM key URI 的同一個世代。憑證或 broker 尚未就緒時停止預檢，由工作狀態回報原因。
+1. FOTA 核對 `.commissioned`、commissioned selector 及 mTLS-only 政策。新下載工作另核對 KMS 的 FOTA 身分，選 `ota` 並固定客戶端憑證和 TPM key URI 的同一個世代。憑證或 broker 尚未就緒時停止該次網路預檢。已完整下載的工作依本機續行條件判斷。
 2. 以相同 mTLS 設定向 `trust_bundle_url.commissioned` 取公鑰包。伺服器核對 DUT 憑證及頻道授權。DUT 驗證伺服器憑證與公鑰包簽章，固定本次核准的 `gpgkeypath`。
 3. 發行 metadata、summary、commit 與物件都向 Commissioned 入口取得。以核准公鑰環驗證 summary 和 commit、固定 checksum 並確認下載完整性。TLS 客戶端驗證或公鑰包驗證失敗時，回報失敗並停止該工作。
 4. 提交部署前重查 Commissioned 狀態、已核准的映像簽署者及信任世代。若憑證輪替、信任更新或撤銷使工作狀態失效，重新預檢後才可提交同一 checksum。通過後保存部署資料，依既有流程重啟並核對實際啟動的 commit。
@@ -159,13 +190,13 @@ flowchart TD
 
 1. DUT 信任實作由 `wnc-ostree-keys` 提供量產公鑰與信任管理根，FOTA 提供核准公鑰環更新和讀取機制。用隔離 repository 與合成公鑰驗證 commit／summary、雙指紋過渡、可信／未知 signer、缺少簽章及竄改內容。只安裝工程公鑰的裝置須經核准的信任佈建才可使用量產 remote。
 2. 伺服器端配置 `trust_bundle_url` 的下發、靜態公鑰包發布和各階段 TLS 入口。DUT 接入涉及 `qca9075_init_origin.sh`、`qca9075_precheck.sh`、`qca9075_download.sh`、`tr369-firmware.py`，以及 `meta-wnc/recipes-extended/ostree/ostree_2026.1.bbappend`、KMS 身分／reset 單元與 SELinux policy。各擁有 recipe 安裝各自檔案並宣告套件依賴。
-3. 在隔離測試 remote 上，以 Enforcing 模式驗收兩個入口同時可服務各自的 DUT 階段，並用伺服器記錄核對早期請求採 server-only HTTPS、Commissioned 公鑰包與映像請求均使用 TPM mTLS 身分。驗證切換前後和途中重開機、缺少或撤銷的裝置憑證、mTLS 失敗時拒用早期入口、允許頻道、錯 CA／hostname、redirect、錯簽章、有／無靜態 delta 的完整下載，以及在下載或部署前換鑰。信任測試涵蓋 A-only、A+B、B-only、撤銷、斷電恢復、舊或過期 manifest、同世代不同內容、錯誤公鑰環雜湊、未授權的設定來源及 endpoint 無法連線。檢查 domain、runtime 標籤、AVC 和 audit lost 增量。實作後將腳本和結果放入 `tests/dut/ostree-fota-mtls/`，與提案互連，再進入 BitBake。代表性部署另以核准的測試映像驗收。`tests/dut/ostree-gpg-trust/README.md`
+3. 在隔離測試 remote 上，以 Enforcing 模式驗收兩個入口同時可服務各自的 DUT 階段，並用伺服器記錄核對早期請求採 server-only HTTPS、Commissioned 公鑰包與映像請求均使用 TPM mTLS 身分。驗證切換前後和途中重開機、缺少或撤銷的裝置憑證、mTLS 失敗時拒用早期入口、允許頻道、錯 CA／hostname、redirect、錯簽章、有／無靜態 delta 的完整下載，以及在下載或部署前換鑰。信任測試涵蓋 A-only、A+B、B-only、撤銷、斷電恢復、舊或過期 manifest、同世代不同內容、錯誤公鑰環雜湊及未授權的設定來源。離線測試涵蓋逾時／`503` 時續用有效快取，TLS 錯誤／`401`／`403`／`404`／簽章失敗時拒絕續用，重啟後時窗不延長，以及逾期、撤銷及時間回撥時拒絕。另驗證同世代完整工作可本機續行，缺件、跨階段或 reset 後返回同名階段的舊工作皆被拒絕。檢查 domain、runtime 標籤、AVC 和 audit lost 增量。實作後將腳本和結果放入 `tests/dut/ostree-fota-mtls/`，與提案互連，再進入 BitBake。代表性部署另以核准的測試映像驗收。`tests/dut/ostree-gpg-trust/README.md`
 
 主機用 GnuPG 2.4.4、合成 RSA 主鑰和兩把子鑰驗證 6 個公鑰環案例。A-only 只接受 A，重疊公鑰環接受 A、B，B-only 只接受 B。所有成功案例回報同一主鑰指紋和對應的簽章子鑰指紋。OSTree 雙簽章、信任更新及撤銷後的部署拒絕留待目標測試。
 
 ## Side Effects & Caveats
 
-- OTA 服務須同時維護兩個 TLS 入口及各自的存取政策。Commissioned 裝置身分到期時暫停 OTA，直至憑證復原。發行端輪替須在支援的離線時窗內提供可驗證的過渡路徑，並在 rollout 前部署獨立的信任管理根。
-- 每次 FOTA 預檢需要公鑰包 endpoint 可用及可信的裝置時間。須按核准的撤銷與離線支援窗口定義 manifest 有效期。管理根一旦失陷，須透過獨立的受控維護流程恢復信任。
+- OTA 服務須同時維護兩個 TLS 入口及各自的存取政策。Commissioned 裝置身分到期時暫停需連線的 OTA，直至憑證復原。發行端輪替須在支援的離線時窗內提供可驗證的過渡路徑，並在 rollout 前部署獨立的信任管理根。
+- FOTA 預檢需要可信的裝置時間。離線續用只在核准期間有效，期間可能還未收到最新撤銷。管理根一旦失陷，須透過獨立的受控維護流程恢復信任。
 - OpenPGP 驗證提供發行者與內容驗證。已被簽署的歷史發行是否允許安裝取決於產品版本政策。此提案使用固定 checksum，保留版本政策的既有決策邊界。
 - 此次交付為設計。DUT 已確認相關元件及 SELinux Enforcing 狀態，尚未驗收新公鑰環的 OSTree commit／summary 驗章、Commissioned TPM mTLS 握手或正式 OTA 伺服器授權。
