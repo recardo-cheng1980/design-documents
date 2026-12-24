@@ -17,6 +17,7 @@ flowchart LR
 ## 現行 FOTA 與可行性
 
 - Build 已以 GPG 簽署 commit，並在產生靜態 delta 後建立及簽署 summary。生產簽章目前可由設定指定；預設路徑可匯入工程用開發金鑰。DUT 端使用 `/etc/certs/ostree/wnc-ostree.gpg` 作為公鑰環。`meta-wnc/classes/ostree-gpg-sign.bbclass` · `meta-wnc/recipes-fota/wnc-ostree-image/wnc-ostree-image.bb`
+- Yocto 已交付 `/etc/fota/fota_config.json`，FOTA worker 從中讀取並執行更新步驟。現行映像 URL 由每筆 FOTA 工作的 `ostree_url` 參數傳入。既有 `--set config` 只接受 `ostree-url` 和 `ssl`，寫入 `/var/lib/fota/config_store.json`。本提案新增 `trust_bundle_url` 欄位及公鑰包預檢。`meta-wnc/recipes-fota/wnc-fota/wnc-fota_1.0.bb` · `meta-wnc/recipes-fota/wnc-fota/files/fota_manager.py`
 - FOTA `qca9075_init_origin.sh` 會先用 `curl -k` 探測 repository 目錄，再寫入 `tls-permissive=true` 的 remote。`qca9075_precheck.sh` 用該 remote 下載 commit metadata，`qca9075_download.sh` 以 `ostree admin upgrade` 下載及準備部署。TR-369 有自己的 manifest 與 remote 建立流程，已支援嚴格 TLS 及固定 commit checksum。新的 mTLS 設定須在實際使用的入口生效。`meta-wnc/recipes-fota/wnc-fota/files/qca9075_init_origin.sh` · `meta-wnc/recipes-fota/wnc-fota/files/qca9075_precheck.sh` · `meta-wnc/recipes-fota/wnc-fota/files/qca9075_download.sh` · `meta-wnc/recipes-fota/wnc-fota/files/tr369-firmware.py`
 - DUT 有 OSTree 2026.1（libcurl、GPGME）、curl 8.19.0／OpenSSL 3.5.6、PKCS#11 engine/provider 及 p11-kit client module。`wnc-fota-workers.service` 在 Enforcing 下以 `fwupgrade_t` 運行。OSTree remote 清單為空，DUT 維持 Bootstrap。唯讀查核確認了軟體元件，實際 FOTA 下載及部署驗章仍需獨立驗收。
 - OSTree 2026.1 的 curl fetcher 遇到 `pkcs11:` 私鑰 URI 會選擇 `pkcs11` ENGINE 和 `ENG` key type，現有 fetcher 也會自動追隨 redirect。curl 8.19 已有 `PROV` key type。可以先用現有 engine 驗證 PKCS#11 URI 的 mTLS 基本互通性；量產建議採專案已使用的 OpenSSL 3 provider／p11-kit 模式，並加上 FOTA 專屬的 remote 來源限制。[OSTree v2026.1 curl fetcher](https://github.com/ostreedev/ostree/blob/v2026.1/src/libostree/ostree-fetcher-curl.c#L887) · [libcurl 私鑰類型](https://curl.se/libcurl/c/CURLOPT_SSLKEYTYPE.html) · `meta-wnc/recipes-security/rsyslog-tpm-forward/files/rsyslog-forward-openssl.cnf`
@@ -48,9 +49,13 @@ flowchart LR
 
 ## 公鑰包 endpoint 與 FOTA 預檢
 
-Configuration Server 經既有的授權設定流程下發各階段的 `trust_bundle_url`，DUT 把它存入受保護的 FOTA 設定。預設由 OTA 伺服器在各階段入口提供唯讀的 `GET /trust/<product>/<channel>/current.json`。同一產品與頻道可在兩個入口發布相同的已簽署公鑰包。Configuration Server 也可託管該路徑，此時須提供對應階段的 TLS 存取政策。FOTA 與 OSTree 的對應欄位見下方「DUT 設定範例」。
+`trust_bundle_url.early` 和 `trust_bundle_url.commissioned` 由 Yocto 隨映像提供預設值，供 FOTA 預檢依階段讀取。OTA 伺服器在各階段入口提供唯讀的 `GET /trust/<product>/<channel>/current.json`。同一產品與頻道可在兩個入口發布相同的已簽署公鑰包。Configuration Server 也可託管該路徑，此時須提供對應階段的 TLS 存取政策。FOTA 與 OSTree 的對應欄位見下方「DUT 設定範例」。
+
+**選用的遠端設定。** 這裡的 Configuration Server 是由裝置管理員操作的授權設定服務。只有需要在執行期調整公鑰包 URL 的部署才新增這項下發機制。`fota_config.json` 同時包含 root worker 的 `modules`、`exec` 和 `args`，由 Yocto 套件管理。遠端設定介面只接受兩個具名的 URL 欄位，建議寫入專用目錄下的 `/var/lib/fota/ota-endpoints/urls.json`。專用接收程序驗證設定來源的授權、欄位格式和各階段允許的 HTTPS scheme、主機及連接埠後，才原子保存。允許清單與 TLS 信任由獨立的受保護部署設定管理。設定錯誤時保留上一份已核准資料。FOTA 讀取有效覆寫，缺少覆寫時採用套件預設值。每筆 FOTA 工作可透過既有的 `ostree_url` 參數指定授權範圍內的映像 URL。`meta-wnc/recipes-fota/wnc-fota/files/fota_workers.py` · `meta-wnc/recipes-fota/wnc-fota/files/wnc-fota-workers.service`
 
 **發布格式。** `current.json` 是單一 JSON 物件，包含 `manifest_b64`、`signature_b64` 和 `keyring_b64`。信任管理端對 manifest 的原始 UTF-8 bytes 產生獨立簽章，manifest 內的 SHA-256 綁定解碼後的公鑰環。Manifest 的任何內容變更，包括延長有效期，都須推進 `trust_epoch`。伺服器先備妥完整檔案，再原子替換 `current.json`，並設定 `Cache-Control: no-store`。伺服器只須提供公開金鑰、manifest 與簽章。簽章私鑰及設定寫入權限由各自的管理端保管。
+
+**必跑預檢。** QCA 和 TR-369 的更新入口都須先完成公鑰包預檢，取得已驗證的線上公鑰包或符合下節政策的離線快取。現有 `requires` 缺值會跳過步驟並回報成功。預檢使用明確的失敗回傳，缺少所需設定或合格信任時阻止後續 OSTree pull 和部署。`meta-wnc/recipes-fota/wnc-fota/files/fota_workers.py`
 
 1. **選定來源。** 每次 FOTA 啟動時，DUT 依持久化階段選定 endpoint 及 TLS 設定。Bootstrap／Provisioned 驗證伺服器 CA 和主機名稱，Commissioned 加上同一下載工作使用的 TPM mTLS 身分世代。DUT 只向該階段預先核准的 HTTPS 來源發送請求，拒絕 redirect、未授權的來源與逾時或過大的回應。
 2. **驗證公鑰包。** Host FOTA 信任更新程序先以映像預裝的獨立信任管理根驗簽，再核對 manifest 的格式、產品、頻道、世代、有效期間、核准指紋及公鑰環雜湊。Manifest 簽章以解碼後的原始 bytes 為準。有效期使用可信的 DUT 時間檢查。同世代且 manifest 與公鑰環內容相同時沿用現行版本。同世代內容不同或世代較舊時拒絕更新。
@@ -99,7 +104,7 @@ OTA 服務同時提供兩個可獨立配置的 HTTPS authority。兩者均驗證
 | Bootstrap／Provisioned | `trust_bundle_url.early` | `[remote "ota-early"]` 的 `url` |
 | Commissioned | `trust_bundle_url.commissioned` | `[remote "ota"]` 的 `url` |
 
-**`/etc/fota/fota_config.json`** 的頂層公鑰包欄位範例。Configuration Server 下發這兩個 URL，FOTA 預檢依裝置階段使用對應欄位。
+**`/etc/fota/fota_config.json`** 是既有檔案，以下為提案新增的頂層公鑰包預設值。由 Yocto 隨映像提供，FOTA 預檢依裝置階段讀取對應欄位。
 
 ```json
 {
@@ -109,6 +114,8 @@ OTA 服務同時提供兩個可獨立配置的 HTTPS authority。兩者均驗證
   }
 }
 ```
+
+若部署另行啟用 Configuration Server 動態下發，`/var/lib/fota/ota-endpoints/urls.json` 可用同一個 `trust_bundle_url` 物件提供核准的 URL 覆寫。該檔案的遠端輸入範圍限於這兩個欄位。
 
 **`/etc/ostree/remotes.d/ota.conf`** 的映像下載設定範例。FOTA 驗證公鑰包後，把本次核准的本機公鑰環路徑填入 `gpgkeypath`。OSTree 用該公鑰環驗證從 `url` 下載的 summary 和 commit。
 
@@ -184,13 +191,15 @@ flowchart TD
 ## Enforcing 與 TPM 競爭控制
 
 - 從 `fwupgrade_t` 進入專用 FOTA 下載域。該域只讀取批准的 remote、CA、公鑰環與身分參照，並可連 FOTA signer socket。broker 在獨立域執行，只透過 `tpm2-abrmd` 使用 FOTA token，限制讀取／簽章操作和 key ID。SELinux 規則涵蓋程序轉移、socket peer、D-Bus 及傳遞的 FD、必要的 SQLite 鎖檔。WebUI、zones、一般 shell 與部署程序的域均拒絕連線。實體 TPM 與 PIN 由下載域保持隔離。
+- 若啟用遠端 URL 設定，將獨立目錄及資料檔標記給專用設定接收域寫入，FOTA 下載域唯讀。套件管理的 FOTA 流程設定使用原有讀取邊界。
 - KMS 是 TPM 與 PKCS#11 持久狀態的單一寫入端。每個下載工作固定一致的憑證／金鑰世代，A/B slot 租約防止使用中的私鑰被回收。先沿用 TR-369 的 `--max-outstanding-fetcher-requests=1` 測試，broker 限制同時一筆 TPM 簽章，釋放 session 後再接下一筆。HTTP 資料傳輸不持有 TPM 操作鎖。正常輪替把新工作導到新世代；撤銷或 TPM reset 則停止工作及 broker，確認 session 和 lease 已清理才清除狀態。
 
 ## 實作範圍與驗收
 
 1. DUT 信任實作由 `wnc-ostree-keys` 提供量產公鑰與信任管理根，FOTA 提供核准公鑰環更新和讀取機制。用隔離 repository 與合成公鑰驗證 commit／summary、雙指紋過渡、可信／未知 signer、缺少簽章及竄改內容。只安裝工程公鑰的裝置須經核准的信任佈建才可使用量產 remote。
-2. 伺服器端配置 `trust_bundle_url` 的下發、靜態公鑰包發布和各階段 TLS 入口。DUT 接入涉及 `qca9075_init_origin.sh`、`qca9075_precheck.sh`、`qca9075_download.sh`、`tr369-firmware.py`，以及 `meta-wnc/recipes-extended/ostree/ostree_2026.1.bbappend`、KMS 身分／reset 單元與 SELinux policy。各擁有 recipe 安裝各自檔案並宣告套件依賴。
+2. 伺服器端配置靜態公鑰包發布和各階段 TLS 入口。只有需要動態覆寫 URL 的部署才實作 Configuration Server 下發。DUT 接入涉及由 `wnc-fota` 安裝的預設值、`qca9075_init_origin.sh`、`qca9075_precheck.sh`、`qca9075_download.sh`、`tr369-firmware.py`，以及 `meta-wnc/recipes-extended/ostree/ostree_2026.1.bbappend`、KMS 身分／reset 單元與 SELinux policy。各擁有 recipe 安裝各自檔案並宣告套件依賴。
 3. 在隔離測試 remote 上，以 Enforcing 模式驗收兩個入口同時可服務各自的 DUT 階段，並用伺服器記錄核對早期請求採 server-only HTTPS、Commissioned 公鑰包與映像請求均使用 TPM mTLS 身分。驗證切換前後和途中重開機、缺少或撤銷的裝置憑證、mTLS 失敗時拒用早期入口、允許頻道、錯 CA／hostname、redirect、錯簽章、有／無靜態 delta 的完整下載，以及在下載或部署前換鑰。信任測試涵蓋 A-only、A+B、B-only、撤銷、斷電恢復、舊或過期 manifest、同世代不同內容、錯誤公鑰環雜湊及未授權的設定來源。離線測試涵蓋逾時／`503` 時續用有效快取，TLS 錯誤／`401`／`403`／`404`／簽章失敗時拒絕續用，重啟後時窗不延長，以及逾期、撤銷及時間回撥時拒絕。另驗證同世代完整工作可本機續行，缺件、跨階段或 reset 後返回同名階段的舊工作皆被拒絕。檢查 domain、runtime 標籤、AVC 和 audit lost 增量。實作後將腳本和結果放入 `tests/dut/ostree-fota-mtls/`，與提案互連，再進入 BitBake。代表性部署另以核准的測試映像驗收。`tests/dut/ostree-gpg-trust/README.md`
+4. 在 QCA 和 TR-369 入口測試缺少有效設定或信任時，預檢會拒絕而且沒有後續 pull 或部署。若啟用遠端覆寫，測試更新來源未獲授權、未知欄位如 `modules`／`exec`／`args` 和超出允許清單的 HTTPS 來源均遭拒絕，並確認有效資料只能由設定接收域寫入。
 
 主機用 GnuPG 2.4.4、合成 RSA 主鑰和兩把子鑰驗證 6 個公鑰環案例。A-only 只接受 A，重疊公鑰環接受 A、B，B-only 只接受 B。所有成功案例回報同一主鑰指紋和對應的簽章子鑰指紋。OSTree 雙簽章、信任更新及撤銷後的部署拒絕留待目標測試。
 
