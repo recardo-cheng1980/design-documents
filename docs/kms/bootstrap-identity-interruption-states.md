@@ -42,6 +42,7 @@ Host Mosquitto 使用預設 `kms` token。其他三者各有獨立 token：`ot-b
 | `key-committed` | 已確認的 key 遺失、不完整、不可用或 token 改變。 | 停止；不建立替代 key。 |
 | `certificate-pending` | 憑證產生、保存或驗證失敗，或憑證與 key 不符。 | 保持原 key，繼續驗證與發布；不重新產生 key。 |
 | `ready` | key、token 或憑證驗證失敗。 | 停止使用並保留狀態；不自動更換 key。 |
+| `retirement-pending`／`retired`（Host） | 切換至 commissioned 身分後，舊 bootstrap 的移除尚未完成或已完成。 | 繼續既有退役流程；不重新建立 Host bootstrap key。 |
 
 Host Mosquitto 共用 token；對舊 URI-only 的例外不會因「找不到 Host label」而忽略
 其他服務物件。`origin=legacy` 可在完成後保留舊狀態復原的來源。
