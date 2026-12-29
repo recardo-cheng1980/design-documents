@@ -112,9 +112,9 @@ bootstrap 身分是否完整。這些欄位本身也不能取代 TPM 與憑證�
 
 2026-12-29 的暫時候選程式測試中，Permissive 下四個 MQTT 身分及共用 store
 回報 `ready`，TR-069 回報 `csr-ready`；切換 Enforcing 後，MQTT bootstrap 服務
-重新執行及既有 TR-069 CSR 準備均成功，audit lost 為 0。候選 KMS 程序是在
-Permissive 時啟動的，因此此結果不代表 Enforcing 首次建立、KMS 啟動或重開已通過。
-測試結束後已卸載候選程式並恢復 Enforcing；這些候選狀態欄位尚非已安裝映像的功能。
+重新執行及既有 TR-069 CSR 準備均成功，audit lost 為 0。後續以不同測試掛載
+在 Enforcing 啟動候選 KMS 並重複操作也成功；這仍不代表首次建立或重開已通過。
+以上候選狀態欄位尚非已建置映像的功能。
 
 ## 新映像首次開機驗收（待執行）
 
@@ -136,6 +136,18 @@ Permissive 時啟動的，因此此結果不代表 Enforcing 首次建立、KMS 
 
 既有 `T95_verify_first_boot.sh` 僅涵蓋 OT、DMZ、MQTT client 的部分檔案與
 憑證檢查，不能單獨證明上述 Host、TR-069、key 配對及重開驗收項目。
+
+### DUT 現場候選測試，2026-12-29
+
+使用者批准完整還原並要求不等建置。四個候選檔案暫時寫入現有 DUT，還原後
+在 Enforcing 開機：bootstrap store、OT、DMZ 及 MQTT client 由系統自動建立並
+回報 `ready`。此映像刻意 mask Host Mosquitto，Host 身分是另外手動要求 KMS
+建立，並非自動建立。四個 TPM key 均與各自憑證相符，公鑰各不相同。
+TR-069 另行執行 prepare，達到 `csr-ready` 且 CSR 簽章有效；外部憑證尚未簽發。
+
+還原腳本在 Enforcing 的後置查詢因 ADB 無法存取 phase 目錄而誤報；在
+Permissive 重播唯讀檢查通過。OT zone 另有啟動 AVC。候選檔案不等同正式建置
+映像；跨重開持久性、完整服務與 MP 驗證仍待完成。
 
 ## Side Effects & Caveats
 
