@@ -21,7 +21,7 @@ TR-069 的獨立 token 使用同一個 bootstrap store。store 初始化失敗�
 
 | 狀態 | 可能停止或等待的條件 | 恢復行為 |
 | --- | --- | --- |
-| `not-started`／`legacy-untracked` | 尚未開始；或舊 store 沒有新紀錄。舊 store 有殘留但預設 token 無法驗證時停止。 | 已存在且可驗證的 token 沿用；無法證明安全的舊狀態不自動清除。 |
+| `not-started`／`legacy-untracked` | 尚未開始；或舊 store 沒有新紀錄。舊 store 有殘留但預設 token 無法驗證時停止。 | 已存在且可驗證的 token 沿用，記錄 `ready` 與 `origin=legacy`；無法證明安全的舊狀態不自動清除。 |
 | `primary-pending` | TPM primary 無法建立、存取；既有 primary 不被允許，或其識別資料與紀錄不符。 | 在已記錄且可確認的首次初始化中，繼續建立或驗證 primary。 |
 | `store-pending` | 資料庫損壞、schema 不完整、primary 資料不符，或有預期外的 token／物件。 | 經檢查的空 store 或已完成初始化的 store 可以繼續。 |
 | `token-pending` | token 存取或驗證失敗；有已封存但無法驗證的資料、其他 token 或 key，或資料庫不一致。 | 只有能確認是該次未使用的部分 token，且沒有 seal 或 key 物件時，才清理該 token 後重試。 |
@@ -35,8 +35,8 @@ Host Mosquitto 使用預設 `kms` token。其他三者各有獨立 token：`ot-b
 
 | 狀態 | 可能停止或等待的條件 | 恢復行為 |
 | --- | --- | --- |
-| `not-started`／`legacy-untracked` | 尚未開始；或舊身分沒有狀態紀錄。已存在但不完整的舊身分可能無法安全判定。 | 已有有效 key 的舊身分沿用。舊 URI-only 身分僅在 bootstrap 階段、token 可驗證且**整個 token 無物件**、兩個憑證檔都不存在時，依使用者授權建立新 key；既有信任可能失效。 |
-| `token-pending` | token 無法建立或驗證；殘留 token 狀態不明。 | token 可確認尚未建立時繼續初始化；不能驗證時停止。 |
+| `not-started`／`legacy-untracked` | 尚未開始；或舊身分沒有狀態紀錄。已存在但不完整的舊身分可能無法安全判定。 | 完整且可驗證的舊身分沿用並記錄 `origin=legacy`。舊 URI-only 身分僅在 bootstrap 階段、token 可驗證且**整個 token 無物件**、兩個憑證檔都不存在時，依使用者授權建立新 key；既有信任可能失效。 |
+| `token-pending` | token 無法建立或驗證；殘留 token 狀態不明。 | token 尚未建立時繼續初始化；若可證明僅有未封存、無物件的部分 token，清理該 token 後重試，其他無法驗證狀態則停止。 |
 | `prepared`／`legacy-recovery` | token 指紋或 URI 不符、物件重複／不符合預期、或未提交 key 時已出現憑證。 | 0 個物件時建立 key pair；2 個完整且可用的物件時沿用；1 個可確認且未發布的物件進入清理。`legacy-recovery` 保留舊 URI 來源。 |
 | `partial-cleanup` | 部分物件無法確認、刪除失敗，或清理後仍有不預期物件。 | 只刪除已確認的該身分部分物件；確認清空後重試。再次中斷可從清理檢查點繼續。 |
 | `key-committed` | 已確認的 key 遺失、不完整、不可用或 token 改變。 | 停止；不建立替代 key。 |
