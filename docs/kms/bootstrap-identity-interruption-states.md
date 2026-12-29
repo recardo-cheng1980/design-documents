@@ -68,6 +68,9 @@ TR-069 使用獨立 token 與 CSR／憑證簽發流程。等待外部簽發是�
 `kms-certctl status ot-mosquitto`、`kms-certctl status dmz-mosquitto`、
 `kms-certctl status mqtt`，以及 `kms-certctl tr069-status`。這些回傳最後持久狀態，
 詳細錯誤需查 KMS／服務日誌；不要輸出 PIN 或完整 PKCS#11 URI。
+MQTT 身分的 `bootstrap_artifacts` 欄位只表示 bootstrap 檔案是否存在且非空；
+既有 `cert_exists`／`key_exists` 欄位指向 commissioned 目錄，不能用它們判斷
+bootstrap 身分是否完整。這些欄位本身也不能取代 TPM 與憑證驗證。
 
 截至本文件日期，部分主機與隔離 DUT 測試已執行，完整 Enforcing、重開、映像建置
 和實際斷電測試尚未完成。不要將候選方案或模擬中斷當成正式映像或實體斷電的驗證結果。
