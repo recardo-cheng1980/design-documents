@@ -147,7 +147,8 @@ TR-069 另行執行 prepare，達到 `csr-ready` 且 CSR 簽章有效；外部�
 
 還原腳本在 Enforcing 的後置查詢因 ADB 無法存取 phase 目錄而誤報；在
 Permissive 重播唯讀檢查通過。OT zone 另有啟動 AVC。候選檔案不等同正式建置
-映像；跨重開持久性、完整服務與 MP 驗證仍待完成。
+映像。第二次 Enforcing 開機後，四個 MQTT 公鑰指紋及 TR-069 CSR 公鑰指紋均
+與第一次相同，audit lost 為 0。完整服務、實際斷電、正式映像及 MP 驗證仍待完成。
 
 ## Side Effects & Caveats
 
