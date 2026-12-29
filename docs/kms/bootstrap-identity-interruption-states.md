@@ -110,6 +110,33 @@ bootstrap 身分是否完整。這些欄位本身也不能取代 TPM 與憑證�
 截至本文件日期，部分主機與隔離 DUT 測試已執行，完整 Enforcing、重開、映像建置
 和實際斷電測試尚未完成。不要將候選方案或模擬中斷當成正式映像或實體斷電的驗證結果。
 
+2026-12-29 的暫時候選程式測試中，Permissive 下四個 MQTT 身分及共用 store
+回報 `ready`，TR-069 回報 `csr-ready`；切換 Enforcing 後，MQTT bootstrap 服務
+重新執行及既有 TR-069 CSR 準備均成功，audit lost 為 0。候選 KMS 程序是在
+Permissive 時啟動的，因此此結果不代表 Enforcing 首次建立、KMS 啟動或重開已通過。
+測試結束後已卸載候選程式並恢復 Enforcing；這些候選狀態欄位尚非已安裝映像的功能。
+
+## 新映像首次開機驗收（待執行）
+
+1. 部署含候選修正的映像到已確認的未佈建測試 DUT，記錄映像版本、開機 ID、
+   開機預設與實際 SELinux 模式。刷寫映像不保證 TPM 與持久資料為空，必須先
+   確認測試前置狀態；不可為測試自行清除既有 TPM、factory 或 commissioned 資料。
+2. 不手動觸發 MQTT 建立流程，檢查共用 store、Host／OT／DMZ broker 和 MQTT
+   client 的自動建立及各自的 `ready` 狀態。驗證 token、TPM key 與憑證公鑰
+   相符及憑證用途，不能只檢查狀態或檔案存在。記錄服務結果、AVC 與 audit
+   lost 數，且不記錄 PIN 或完整 URI。
+3. 依既有 provisioning 流程觸發 TR-069 準備，確認 key 與 CSR 並檢查
+   `csr-ready`；取得經授權簽發的憑證後再驗證 activation 與 `ready`。
+   等待外部簽發並不等於首次 key 產生失敗。
+4. 重開後確認身分仍可使用，並以非敏感的公鑰指紋確認沒有意外換 key。另以
+   授權的可拋棄測試身分驗證建立過程中斷後的恢復，與首次開機測試分開記錄。
+5. 在 Dev 依相同功能情境比較 Permissive 與 Enforcing；MP 使用 production
+   管理介面驗證 Enforcing，不假定 production ADB 可切換模式。保留各自映像、
+   政策與開機 ID，未完成的檢查不得標示為通過。
+
+既有 `T95_verify_first_boot.sh` 僅涵蓋 OT、DMZ、MQTT client 的部分檔案與
+憑證檢查，不能單獨證明上述 Host、TR-069、key 配對及重開驗收項目。
+
 ## Side Effects & Caveats
 
 Bootstrap store 故障可能連帶影響所有依賴它的服務；Host 共用 token 的清理若範圍
