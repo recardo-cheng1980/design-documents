@@ -1,0 +1,72 @@
+# Bootstrap 身分：中斷、等待與停止條件
+
+更新日期：2026-12-29。本文描述**開發中候選方案**，不是已部署產品的功能聲明。
+Factory IDevID 不在本次範圍；不得清除 TPM 或以 bootstrap 身分替代 factory／commissioned 身分。
+
+## 共通原則
+
+狀態是最後一次持久保存的檢查點，不代表 TPM 現況一定相同。重開後仍須驗證狀態檔、
+token、key 物件及憑證。一般的 key 產生中斷可能留下 0、1 或 2 個物件：0 個可在
+授權且未發布的建立階段重試；1 個經驗證屬於該次未發布的建立時可清理再重試；2 個
+完整且可用時沿用。非預期狀態保留資料並停止，不自動清除其他身分。
+
+`legacy-untracked` 表示舊身分沒有新狀態紀錄；`state-invalid` 表示紀錄無法驗證。
+它們不是「已完成」的證明。短暫 TPM、磁碟或資源不可用時，可在問題排除後重試；
+資料損壞、已發布身分遺失或狀態矛盾需要調查。
+
+## Bootstrap store 的 `kms` token
+
+這是 bootstrap store 的預設 token，Host Mosquitto 使用它；OT、DMZ、MQTT client 及
+TR-069 的獨立 token 使用同一個 bootstrap store。store 初始化失敗可能阻礙這些身分。
+
+| 狀態 | 可能停止或等待的條件 | 恢復行為 |
+| --- | --- | --- |
+| `not-started`／`legacy-untracked` | 尚未開始；或舊 store 沒有新紀錄。舊 store 有殘留但預設 token 無法驗證時停止。 | 已存在且可驗證的 token 沿用；無法證明安全的舊狀態不自動清除。 |
+| `primary-pending` | TPM primary 無法建立、存取；既有 primary 不被允許，或其識別資料與紀錄不符。 | 在已記錄且可確認的首次初始化中，繼續建立或驗證 primary。 |
+| `store-pending` | 資料庫損壞、schema 不完整、primary 資料不符，或有預期外的 token／物件。 | 經檢查的空 store 或已完成初始化的 store 可以繼續。 |
+| `token-pending` | token 存取或驗證失敗；有已封存但無法驗證的資料、其他 token 或 key，或資料庫不一致。 | 只有能確認是該次未使用的部分 token，且沒有 seal 或 key 物件時，才清理該 token 後重試。 |
+| `ready` | primary 或 token 指紋改變，或 token 無法驗證。 | 停止並保留狀態；不自動重建。 |
+
+## Host Mosquitto、OT Mosquitto、DMZ Mosquitto、MQTT client
+
+Host Mosquitto 使用預設 `kms` token。其他三者各有獨立 token：`ot-bootstrap`、
+`dmz-bootstrap`、`mqtt-bootstrap`。最後一項是 DUT 上 `kms-mqtt-trigger` 的 client
+身分。Host 的復原必須只操作其 label 對應的物件。
+
+| 狀態 | 可能停止或等待的條件 | 恢復行為 |
+| --- | --- | --- |
+| `not-started`／`legacy-untracked` | 尚未開始；或舊身分沒有狀態紀錄。已存在但不完整的舊身分可能無法安全判定。 | 已有有效 key 的舊身分沿用。舊 URI-only 身分僅在 bootstrap 階段、token 可驗證且**整個 token 無物件**、兩個憑證檔都不存在時，依使用者授權建立新 key；既有信任可能失效。 |
+| `token-pending` | token 無法建立或驗證；殘留 token 狀態不明。 | token 可確認尚未建立時繼續初始化；不能驗證時停止。 |
+| `prepared`／`legacy-recovery` | token 指紋或 URI 不符、物件重複／不符合預期、或未提交 key 時已出現憑證。 | 0 個物件時建立 key pair；2 個完整且可用的物件時沿用；1 個可確認且未發布的物件進入清理。`legacy-recovery` 保留舊 URI 來源。 |
+| `partial-cleanup` | 部分物件無法確認、刪除失敗，或清理後仍有不預期物件。 | 只刪除已確認的該身分部分物件；確認清空後重試。再次中斷可從清理檢查點繼續。 |
+| `key-committed` | 已確認的 key 遺失、不完整、不可用或 token 改變。 | 停止；不建立替代 key。 |
+| `certificate-pending` | 憑證產生、保存或驗證失敗，或憑證與 key 不符。 | 保持原 key，繼續驗證與發布；不重新產生 key。 |
+| `ready` | key、token 或憑證驗證失敗。 | 停止使用並保留狀態；不自動更換 key。 |
+
+Host Mosquitto 共用 token；對舊 URI-only 的例外不會因「找不到 Host label」而忽略
+其他服務物件。`origin=legacy` 可在完成後保留舊狀態復原的來源。
+
+## TR-069 client
+
+TR-069 使用獨立 token 與 CSR／憑證簽發流程。等待外部簽發是正常等待，不一定是故障。
+
+| 狀態 | 可能停止或等待的條件 | 恢復行為 |
+| --- | --- | --- |
+| `not-started`／`legacy-untracked` | 尚未開始；或舊資料沒有新狀態紀錄。部分舊 PIN 或未知 token 狀態可能無法判定。 | 舊資料依原有驗證處理；不因缺少紀錄而刪除已有 key。 |
+| `pins-pending` | PIN 不完整但 token 已存在，或 PIN 檔案權限、格式不安全。 | 僅在確認 token 不存在時補齊缺少的 PIN，不替換已保存的 PIN。 |
+| `token-pending` | token 無法初始化、驗證或存取；已有物件但 token 初始化不完整。 | 在不重設既有授權的前提下繼續初始化；驗證失敗時停止。 |
+| `key-pending` | token 指紋改變、物件重複或不符合預期，或 URI／CSR／憑證已出現。 | 尚未發布且沒有物件時建立 key；一個經驗證的部分物件可清理重試；完整 pair 沿用。 |
+| `key-ready` | 已確認的 key 遺失、不可用，或 CSR 無法產生。 | 沿用 key 並繼續產生 CSR；不自動換 key。 |
+| `csr-ready` | CSR 遺失、與 key 不符；或等待外部簽發。 | 沿用已保存 CSR 與 key；等待有效憑證。 |
+| `certificate-pending` | 憑證不符合 CSR／信任要求，或與已保存的憑證不同。 | 驗證相同的身分後繼續發布；不替換已保存的不同憑證。 |
+| `ready` | key、token 或憑證驗證失敗。 | 停止使用，不自動更換 key。 |
+
+## 查詢與驗證限制
+
+候選程式提供 `kms-certctl status bootstrap-store`、`kms-certctl status mosquitto`、
+`kms-certctl status ot-mosquitto`、`kms-certctl status dmz-mosquitto`、
+`kms-certctl status mqtt`，以及 `kms-certctl tr069-status`。這些回傳最後持久狀態，
+詳細錯誤需查 KMS／服務日誌；不要輸出 PIN 或完整 PKCS#11 URI。
+
+截至本文件日期，部分主機與隔離 DUT 測試已執行，完整 Enforcing、重開、映像建置
+和實際斷電測試尚未完成。不要將候選方案或模擬中斷當成正式映像或實體斷電的驗證結果。
