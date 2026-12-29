@@ -14,6 +14,24 @@ token、key 物件及憑證。一般的 key 產生中斷可能留下 0、1 或 2
 它們不是「已完成」的證明。短暫 TPM、磁碟或資源不可用時，可在問題排除後重試；
 資料損壞、已發布身分遺失或狀態矛盾需要調查。
 
+下列「停止」指該次操作失敗並保留現有資料；是否及何時再次呼叫，取決於服務或
+操作流程，不能從階段名稱推定系統一定會自動重試。重開可能發生在操作與寫入下一個
+檢查點之間，所以同一個階段可能對應不同 TPM 現況；是否可復原必須重新檢查。
+
+## 每個身分與狀態範圍
+
+| 項目 | 類型與 token | 適用狀態表 |
+| --- | --- | --- |
+| Bootstrap store／預設 `kms` token | 共用儲存與初始化依賴，本身不是服務憑證 | Bootstrap store 表 |
+| Host Mosquitto | Host MQTT broker；使用共用 `kms` token | MQTT 身分表；新建時從 `prepared` 開始，另有 Host 退役狀態 |
+| OT Mosquitto | OT MQTT broker；`ot-bootstrap` token | MQTT 身分表 |
+| DMZ Mosquitto | DMZ MQTT broker；`dmz-bootstrap` token | MQTT 身分表 |
+| MQTT client | DUT 的 `kms-mqtt-trigger` client；`mqtt-bootstrap` token | MQTT 身分表 |
+| TR-069 client | 獨立 token，以 CSR 向外部申請憑證 | TR-069 表 |
+
+四個 MQTT 身分共用同一套階段與停止條件，但各自記錄與驗證；一個身分停住不表示
+其他身分的 key 損壞。其共用 store 若停住，則可能阻礙多個身分。
+
 ## Bootstrap store 的 `kms` token
 
 這是 bootstrap store 的預設 token，Host Mosquitto 使用它；OT、DMZ、MQTT client 及
@@ -26,6 +44,7 @@ TR-069 的獨立 token 使用同一個 bootstrap store。store 初始化失敗�
 | `store-pending` | 資料庫損壞、schema 不完整、primary 資料不符，或有預期外的 token／物件。 | 經檢查的空 store 或已完成初始化的 store 可以繼續。 |
 | `token-pending` | token 存取或驗證失敗；有已封存但無法驗證的資料、其他 token 或 key，或資料庫不一致。 | 只有能確認是該次未使用的部分 token，且沒有 seal 或 key 物件時，才清理該 token 後重試。 |
 | `ready` | primary 或 token 指紋改變，或 token 無法驗證。 | 停止並保留狀態；不自動重建。 |
+| `state-invalid` | 狀態檔無法讀取、格式／內容不符，或擁有者、權限、檔案類型不安全。 | 保留資料並調查；不能把此狀態當作首次建立。 |
 
 ## Host Mosquitto、OT Mosquitto、DMZ Mosquitto、MQTT client
 
@@ -36,13 +55,15 @@ Host Mosquitto 使用預設 `kms` token。其他三者各有獨立 token：`ot-b
 | 狀態 | 可能停止或等待的條件 | 恢復行為 |
 | --- | --- | --- |
 | `not-started`／`legacy-untracked` | 尚未開始；或舊身分沒有狀態紀錄。已存在但不完整的舊身分可能無法安全判定。 | 完整且可驗證的舊身分沿用並記錄 `origin=legacy`。舊 URI-only 身分僅在 bootstrap 階段、token 可驗證且**整個 token 無物件**、兩個憑證檔都不存在時，依使用者授權建立新 key；既有信任可能失效。 |
-| `token-pending` | token 無法建立或驗證；殘留 token 狀態不明。 | token 尚未建立時繼續初始化；若可證明僅有未封存、無物件的部分 token，清理該 token 後重試，其他無法驗證狀態則停止。 |
+| `token-pending`（OT／DMZ／MQTT client） | token 無法建立或驗證；殘留 token 狀態不明。 | token 尚未建立時繼續初始化；若可證明僅有未封存、無物件的部分 token，清理該 token 後重試，其他無法驗證狀態則停止。Host 使用既有共用 token，不以此階段建立新 token。 |
 | `prepared`／`legacy-recovery` | token 指紋或 URI 不符、物件重複／不符合預期、或未提交 key 時已出現憑證。 | 0 個物件時建立 key pair；2 個完整且可用的物件時沿用；1 個可確認且未發布的物件進入清理。`legacy-recovery` 保留舊 URI 來源。 |
 | `partial-cleanup` | 部分物件無法確認、刪除失敗，或清理後仍有不預期物件。 | 只刪除已確認的該身分部分物件；確認清空後重試。再次中斷可從清理檢查點繼續。 |
 | `key-committed` | 已確認的 key 遺失、不完整、不可用或 token 改變。 | 停止；不建立替代 key。 |
 | `certificate-pending` | 憑證產生、保存或驗證失敗，或憑證與 key 不符。 | 保持原 key，繼續驗證與發布；不重新產生 key。 |
 | `ready` | key、token 或憑證驗證失敗。 | 停止使用並保留狀態；不自動更換 key。 |
 | `retirement-pending`／`retired`（Host） | 切換至 commissioned 身分後，舊 bootstrap 的移除尚未完成或已完成。 | 繼續既有退役流程；不重新建立 Host bootstrap key。 |
+| `state-invalid` | 身分狀態檔無法讀取、格式／內容不符，或檔案類型、擁有者、權限不安全。 | 停止並保留資料；不可依未知狀態產生或刪除 key。 |
+| `configuration-invalid` | 缺少該身分查詢所需的 bootstrap 目錄或 token 設定。 | 修正設定後再查詢；不表示 token 或 key 的健康狀態。 |
 
 Host Mosquitto 共用 token；對舊 URI-only 的例外不會因「找不到 Host label」而忽略
 其他服務物件。`origin=legacy` 可在完成後保留舊狀態復原的來源。
@@ -61,6 +82,20 @@ TR-069 使用獨立 token 與 CSR／憑證簽發流程。等待外部簽發是�
 | `csr-ready` | CSR 遺失、與 key 不符；或等待外部簽發。 | 沿用已保存 CSR 與 key；等待有效憑證。 |
 | `certificate-pending` | 憑證不符合 CSR／信任要求，或與已保存的憑證不同。 | 驗證相同的身分後繼續發布；不替換已保存的不同憑證。 |
 | `ready` | key、token 或憑證驗證失敗。 | 停止使用，不自動更換 key。 |
+| `state-invalid` | 建立狀態檔無法讀取、格式／內容不符，或安全檢查失敗。 | 保留資料並調查，不因狀態檔無效而重新產生 key。 |
+| `configuration-invalid` | 無法解析 TR-069 bootstrap generation／token／key 設定。 | 修正設定後再查詢，不直接刪除既有身分。 |
+
+## 所有階段的共通阻礙與安全邊界
+
+- TPM、PKCS#11 provider、儲存空間或檔案權限故障，及無法取得安全的寫入鎖，
+  都可能阻止建立或繼續；排除暫時故障後仍要重新驗證狀態。
+- 已進入 commissioned 階段、commissioning 標記或 reset fence 不允許時，不建立
+  bootstrap 替代身分；不得為了排除卡住而清除 factory／commissioned 資料。
+- 有憑證或其他發布證據、已提交 key 後 key 遺失、物件重複或狀態互相矛盾時，
+  保留資料調查。普通重開中斷可能留下部分物件；只有符合各表的驗證與未發布條件
+  才能自動清理或重試，不能假設所有矛盾都是普通中斷。
+- `not-started`、`legacy-untracked`、`state-invalid`、`configuration-invalid` 與
+  Host 的退役狀態是查詢結果，不全是持久化建立檢查點；`ready` 也不保證目前健康。
 
 ## 查詢與驗證限制
 
@@ -74,3 +109,10 @@ bootstrap 身分是否完整。這些欄位本身也不能取代 TPM 與憑證�
 
 截至本文件日期，部分主機與隔離 DUT 測試已執行，完整 Enforcing、重開、映像建置
 和實際斷電測試尚未完成。不要將候選方案或模擬中斷當成正式映像或實體斷電的驗證結果。
+
+## Side Effects & Caveats
+
+Bootstrap store 故障可能連帶影響所有依賴它的服務；Host 共用 token 的清理若範圍
+錯誤可能傷及其他 key。授權的舊 URI-only 重建會產生新 key，可能使既有信任失效；
+TR-069 憑證仍需外部簽發。本文不涵蓋 Factory IDevID，且不代表 Dev／MP 映像已納入
+候選程式或已完成 enforcing 與實際斷電驗證。
