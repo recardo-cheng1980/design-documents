@@ -10,7 +10,8 @@
 
 ## Required first-boot follow-up
 
-- [ ] Before rebuilding, simulate a fresh TPM and empty zone, audit and cfgmgmt directories together on one boot-default Enforcing boot. Verify audit key provisioning, MQTT revocation refresh, all zones and SSH readiness, AVCs and audit loss.
+- [x] Before rebuilding, simulate a fresh TPM and empty zone, audit and cfgmgmt directories together on one boot-default Enforcing boot. On boot 0fc0ca29-5c41-4c6a-98a5-55c3e8a95f3b, KMS generated new OT, DMZ and MQTT bootstrap keypairs; audit key provisioning, MQTT revocation refresh and all three zones succeeded. Audit lost was 0 after five minutes. This was a controlled reset, not a UFS flash.
+- [ ] Complete Enforcing SSH login verification and review the guest Mosquitto credential-service failures; active SSH services alone do not prove login succeeds. Complete the remaining full-boot acceptance checks.
 - [ ] After deployment, separately verify the packaged image's first boot. Record whether the empty state came from a full UFS flash or controlled reset; a simulation does not prove all flash-created directories were empty.
 
 ## Evidence
