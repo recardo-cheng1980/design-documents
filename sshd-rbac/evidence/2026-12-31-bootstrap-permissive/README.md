@@ -8,6 +8,11 @@
 - All SSH cases ran in Permissive using the same live candidate. The original password-age and password-gate records were restored exactly; the LDAPS-only network isolation was removed. Audit kernel lost was 0 before and after. The DUT returned to Enforcing, and boot default remained Enforcing.
 - This is a live, on-the-fly test, not a packaged image, a fresh-boot test, or Enforcing acceptance. The staged zone root files are bind mounts that do not survive reboot.
 
+## Required first-boot follow-up
+
+- [ ] Before rebuilding, simulate a fresh TPM and empty zone, audit and cfgmgmt directories together on one boot-default Enforcing boot. Verify audit key provisioning, MQTT revocation refresh, all zones and SSH readiness, AVCs and audit loss.
+- [ ] After deployment, separately verify the packaged image's first boot. Record whether the empty state came from a full UFS flash or controlled reset; a simulation does not prove all flash-created directories were empty.
+
 ## Evidence
 
 [Complete AVC lines](avc-complete.log) contains all 6605 AVC denial lines in the captured journal window, including unrelated services, test-fixture operations, duplicates and two Enforcing-mode lines. The other 6603 lines show permissive=1. Line endings from the ADB transport were normalized; the AVC records are otherwise unfiltered. SHA-256: 2f8b9248363e3d59f11a65388e3e62967112f039d29a20bb65b68316e19264ee.
