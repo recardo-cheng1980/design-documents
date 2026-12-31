@@ -1,0 +1,674 @@
+[
+  {
+    "case": "S001",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S002",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S003",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S004",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S005",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S006",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S007",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S008",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S009",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S010",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S011",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S012",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S013",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S014",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S015",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S016",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S017",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S018",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S019",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S020",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S021",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S022",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S023",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S024",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S025",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S026",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S027",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S028",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S057",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "NO-LIVE-LDAP",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S058",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "NO-LIVE-LDAP",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S059",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "NO-LIVE-LDAP",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S060",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "NO-LIVE-LDAP",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S061",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "NO-LIVE-LDAP",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S062",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "NO-LIVE-LDAP",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S063",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "BLOCKED-1",
+    "observed": "workflow-blocked-before-live-LDAP; authentication-rejected"
+  },
+  {
+    "case": "S064",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "BLOCKED-1",
+    "observed": "workflow-blocked-before-live-LDAP; authentication-rejected"
+  },
+  {
+    "case": "S065",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "BLOCKED-1",
+    "observed": "workflow-blocked-before-live-LDAP; authentication-rejected"
+  },
+  {
+    "case": "S066",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "BLOCKED-1",
+    "observed": "workflow-blocked-before-live-LDAP; authentication-rejected"
+  },
+  {
+    "case": "S067",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "BLOCKED-1",
+    "observed": "workflow-blocked-before-live-LDAP; authentication-rejected"
+  },
+  {
+    "case": "S068",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "BLOCKED-1",
+    "observed": "workflow-blocked-before-live-LDAP; authentication-rejected"
+  },
+  {
+    "case": "S069",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "BLOCKED-1",
+    "observed": "workflow-blocked-before-live-LDAP; authentication-rejected"
+  },
+  {
+    "case": "S070",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "BLOCKED-1",
+    "observed": "workflow-blocked-before-live-LDAP; authentication-rejected"
+  },
+  {
+    "case": "S071",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S072",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S073",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S074",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S075",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S076",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S081",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S082",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S083",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S084",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S085",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S086",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S091",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "NO-LIVE-LDAP",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S092",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "NO-LIVE-LDAP",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S093",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "NO-LIVE-LDAP",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S094",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "NO-LIVE-LDAP",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S095",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "NO-LIVE-LDAP",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S096",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "NO-LIVE-LDAP",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S077",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S078",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S079",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S080",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S087",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S088",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S089",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S090",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S029",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S030",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S031",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S032",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S033",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S034",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S035",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S036",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S037",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S038",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S039",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S040",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S041",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S042",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S043",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S044",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S045",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S046",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S047",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S048",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S049",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S050",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S051",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S052",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S053",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "LOGIN",
+    "observed": "login"
+  },
+  {
+    "case": "S054",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-2",
+    "observed": "target-authentication-rejected"
+  },
+  {
+    "case": "S055",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  },
+  {
+    "case": "S056",
+    "state": "enabled",
+    "result": "PASS",
+    "expectation": "DENY-1",
+    "observed": "authentication-rejected"
+  }
+]
