@@ -4,6 +4,8 @@
 範圍：Restored、Provisioned、Commissioned；每階段 96 個情境，共 288 個 stage／case 組合。  
 狀態：**測試計畫與預期結果；本文件不表示實測已完成或全部通過。**
 
+實測證據：[2026-12-31 Bootstrap Permissive SSH 與完整 AVC 紀錄](evidence/2026-12-31-bootstrap-permissive/README.md)。
+
 ## 必要測試條件（端到端）
 
 - 憑證由正式 `/api/v2/ssh-sign/:plane` 簽發。
